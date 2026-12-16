@@ -1,0 +1,75 @@
+---
+title: Load Balancing
+description: Membagi permintaan ke beberapa server dengan round robin, least connections, dan hashing, memakai health check, dan melihat kenapa strategi sederhana bisa timpang saat durasi permintaan berbeda.
+sidebar:
+  order: 1
+---
+
+Satu server punya batas. Saat beban melampauinya, kamu punya dua pilihan: server yang lebih besar, atau lebih banyak server. Pilihan kedua membutuhkan load balancer, yaitu pembagi yang berdiri di depan dan memutuskan permintaan berikutnya ke mana.
+
+## Round robin
+
+Strategi paling sederhana ialah bergiliran: permintaan pertama ke server A, kedua ke B, ketiga ke C, lalu kembali ke A. Pembagiannya adil kalau semua permintaan sama berat dan semua server sama kuat.
+
+```js
+function roundRobin(servers) {
+  let next = 0;
+  return () => servers[next++ % servers.length];
+}
+
+const pick = roundRobin(['A', 'B', 'C']);
+const counts = { A: 0, B: 0, C: 0 };
+for (let i = 0; i < 9; i++) counts[pick()]++;
+console.log(counts);
+```
+
+```text
+{ A: 3, B: 3, C: 3 }
+```
+
+## Masalah saat durasi nggak sama
+
+Dalam praktik, permintaan nggak sama berat. Satu permintaan membuat laporan selama dua detik, yang lain cuma membaca satu baris. Round robin nggak peduli: ia terus bergiliran walau satu server sedang tersumbat. Simulasi berikut membandingkannya dengan least connections, yang mengirim permintaan ke server dengan pekerjaan paling sedikit.
+
+```js
+const durations = [10, 1, 1, 10, 1, 1, 10, 1, 1];
+
+function simulate(chooser) {
+  const load = [0, 0, 0];
+  for (const d of durations) load[chooser(load)] += d;
+  return load;
+}
+
+let turn = 0;
+const roundRobin = () => turn++ % 3;
+const leastLoaded = (load) => load.indexOf(Math.min(...load));
+
+console.log('round robin   :', simulate(roundRobin));
+console.log('least loaded  :', simulate(leastLoaded));
+```
+
+```text
+round robin   : [ 30, 3, 3 ]
+least loaded  : [ 12, 11, 13 ]
+```
+
+Round robin menumpuk seluruh permintaan berat di server pertama: beban 30 berbanding 3. Least loaded meratakannya jadi kisaran 11 sampai 13 di tiap server. Perbedaannya besar, dan sepenuhnya disebabkan oleh variasi durasi, bukan jumlah permintaan.
+
+Least connections nggak selalu menang. Ia butuh pencatatan jumlah koneksi aktif, dan koneksi yang banyak belum tentu berarti beban berat. Untuk permintaan yang durasinya hampir seragam, round robin yang sederhana sudah cukup.
+
+## Hashing untuk keterikatan
+
+Kadang permintaan dari pengguna yang sama harus mendarat di server yang sama, misalnya karena server menyimpan cache lokal atau sesi. Load balancer menghitung hash dari id pengguna atau alamat IP lalu memilih server berdasarkan hasilnya. Ini disebut sticky session. Risikonya: kalau server itu mati, semua pengguna yang terikat padanya kehilangan keadaan. Itu satu alasan lagi kenapa server sebaiknya stateless.
+
+## Health check
+
+Load balancer harus berhenti mengirim permintaan ke server yang sakit. Ia memeriksa kesehatan secara berkala, misalnya memanggil `/health` tiap beberapa detik, dan mengeluarkan server yang gagal beberapa kali berturut-turut dari putaran. Setelah server pulih dan lolos pemeriksaan, ia dimasukkan lagi. Pastikan endpoint kesehatan memeriksa hal yang berarti, misalnya koneksi database, tapi jangan terlalu berat sampai pemeriksaan sendiri jadi beban.
+
+Load balancer sendiri bisa jadi titik kegagalan tunggal. Karena itu di production ia biasanya dibuat berpasangan, atau memakai layanan terkelola yang sudah redundan.
+
+## Ringkasan
+
+- Load balancer membagi permintaan ke beberapa server dan menambah kapasitas serta ketahanan.
+- Round robin cukup untuk permintaan seragam. Least connections lebih baik saat durasi bervariasi.
+- Hashing mengikat pengguna ke satu server, tapi menambah risiko kehilangan keadaan saat server mati.
+- Health check mengeluarkan server yang sakit dari putaran, dan load balancer sendiri perlu dibuat redundan.

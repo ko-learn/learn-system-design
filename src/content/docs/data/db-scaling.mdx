@@ -1,0 +1,83 @@
+---
+title: Menskalakan Database
+description: Menaikkan kapasitas database lewat indeks, read replica, dan sharding, serta melihat kenapa memilih kunci shard dan cara membaginya menentukan seberapa mahal penambahan server nanti.
+sidebar:
+  order: 1
+---
+
+Database biasanya bagian pertama yang kewalahan, karena server aplikasi mudah digandakan tapi data nggak. Skala database bertahap: mulai dari yang paling murah, dan naik hanya saat angka beban memaksa.
+
+## Urutan yang masuk akal
+
+Tangga pertama ialah indeks dan query yang sehat. Sebelum menambah server, periksa apakah query lambat karena tabel dibaca seluruhnya. Satu indeks yang tepat bisa mempercepat seribu kali lipat tanpa menambah mesin. Tangga kedua ialah server yang lebih besar (scale up), yang sederhana dan sering cukup sampai beban cukup tinggi. Tangga ketiga ialah read replica: salinan database yang hanya melayani pembacaan, sehingga beban baca dibagi. Tangga terakhir, sharding, membagi data itu sendiri ke beberapa database. Ini yang paling rumit, jadi simpan untuk belakangan.
+
+Kebanyakan sistem membaca jauh lebih banyak daripada menulis. Pembagian 90 persen baca berbanding 10 persen tulis ialah hal biasa. Itu sebabnya replica dan cache sangat efektif: mereka menyerap pembacaan, sementara penulisan tetap ke satu database utama.
+
+## Sharding: membagi data
+
+Saat satu database nggak muat atau nggak sanggup menulis cukup cepat, data dibagi ke beberapa shard. Kunci shard menentukan data mana masuk ke shard mana. Cara termudah: hitung hash dari kunci lalu ambil sisa bagi dengan jumlah shard.
+
+```js
+function hash(text) {
+  let h = 2166136261;
+  for (const ch of text) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+
+const shardOf = (key, shards) => hash(key) % shards;
+
+const counts = [0, 0, 0];
+for (let i = 0; i < 3000; i++) counts[shardOf(`user-${i}`, 3)]++;
+console.log(counts);
+```
+
+```text
+[ 1018, 1005, 977 ]
+```
+
+Hasil hash menyebar hampir rata: sekitar seribu pengguna di tiap shard, selisih terbesarnya kurang dari tiga persen. Itu bagus. Tapi lihat apa yang terjadi saat kamu menambah satu shard.
+
+## Mahalnya menambah shard
+
+Dengan sisa bagi, menambah shard dari tiga ke empat mengubah rumusnya, dan kebanyakan kunci pindah ke shard lain. Memindahkan data itu mahal dan berisiko.
+
+```js
+function hash(text) {
+  let h = 2166136261;
+  for (const ch of text) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+
+let moved = 0;
+const total = 3000;
+for (let i = 0; i < total; i++) {
+  const key = `user-${i}`;
+  if (hash(key) % 3 !== hash(key) % 4) moved++;
+}
+console.log(`${Math.round((moved / total) * 100)}% kunci pindah shard`);
+```
+
+```text
+75% kunci pindah shard
+```
+
+Tiga perempat data harus dipindahkan hanya untuk menambah satu server. Consistent hashing mengatasinya: kunci dan shard sama-sama ditempatkan di sebuah lingkaran, dan tiap kunci dimiliki shard terdekat searah jarum jam. Menambah shard baru hanya mengambil sebagian kecil kunci dari tetangganya, sekitar satu per jumlah shard baru, bukan tiga perempat.
+
+## Harga yang dibayar sharding
+
+Sharding menghilangkan kemudahan yang selama ini kamu anggap biasa. Query yang menggabungkan data dari dua shard (join) jadi sulit atau mustahil. Transaksi yang melintasi shard butuh koordinasi yang rumit. Kunci yang buruk menciptakan shard panas: kalau seorang pengguna sangat aktif dan semua datanya di satu shard, shard itu kewalahan sementara yang lain menganggur. Pilih kunci yang menyebarkan beban merata, dan yang membuat query paling umum cukup menyentuh satu shard.
+
+Karena itu, jangan membagi lebih awal dari kebutuhan. Banyak sistem besar berjalan di satu database yang dikelola dengan baik plus replica dan cache.
+
+## Ringkasan
+
+- Naik bertahap: indeks dan query sehat, server lebih besar, read replica, baru sharding.
+- Replica dan cache menyerap beban baca, yang biasanya jauh lebih besar dari beban tulis.
+- Sharding dengan sisa bagi memindahkan kebanyakan kunci saat menambah shard. Consistent hashing meminimalkannya.
+- Sharding mempersulit join dan transaksi lintas shard, jadi lakukan hanya saat nggak ada pilihan lain.

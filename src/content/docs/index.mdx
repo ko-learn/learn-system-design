@@ -1,0 +1,229 @@
+---
+title: Learn System Design
+description: "Belajar system design dalam bahasa Indonesia: estimasi kebutuhan, load balancer, caching, replikasi dan sharding, konsistensi, queue, timeout, circuit breaker, dan cara menimbang trade-off."
+template: splash
+hero:
+  tagline: Desain sistem ialah soal menimbang trade-off, bukan menghafal diagram. Semua konsep dibuat jadi simulasi kecil di JavaScript yang bisa kamu jalankan dan ubah.
+  image:
+    file: ../../assets/hero.svg
+    alt: ""
+  actions:
+    - text: Mulai belajar
+      link: getting-started/requirements-estimation/
+      icon: right-arrow
+    - text: Langsung ke Caching
+      link: scaling/caching/
+      variant: minimal
+---
+
+import { Icon } from '@astrojs/starlight/components';
+
+<div class="home-stats">
+	<div><strong>12</strong><span>bab pendek</span></div>
+	<div><strong>6</strong><span>bagian materi</span></div>
+	<div><strong>23</strong><span>blok kode untuk dicoba</span></div>
+</div>
+
+## Isi materi
+
+<div class="home-chapters">
+
+<section class="chap" data-section="getting-started" data-total="2">
+<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Mulai
+
+<p class="chap__desc">Menggali kebutuhan, menghitung beban kasar, dan mengenal blok bangunan.</p>
+<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
+<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="getting-started/requirements-estimation/" title="Menggali kebutuhan fungsional dan non-fungsional sebelum menggambar arsitektur, lalu menghitung kasar jumlah permintaan per detik dan kebutuhan penyimpanan dari angka pengguna.">Kebutuhan dan Estimasi Beban</a><small>4 mnt</small></li>
+<li><a href="getting-started/building-blocks/" title="Mengenal komponen standar arsitektur web (DNS, CDN, load balancer, server aplikasi, cache, database, antrean) dan menelusuri latensi sebuah permintaan yang melewati lapisan-lapisan itu.">Blok Bangunan Sistem Web</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="scaling" data-total="2">
+<img class="chap__art" src="sections/scaling.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Skala
+
+<p class="chap__desc">Load balancing dan caching untuk menahan lonjakan.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Skala">
+<form method="dialog" class="chap__dialog-head"><strong>Skala</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="scaling/load-balancing/" title="Membagi permintaan ke beberapa server dengan round robin, least connections, dan hashing, memakai health check, dan melihat kenapa strategi sederhana bisa timpang saat durasi permintaan berbeda.">Load Balancing</a><small>4 mnt</small></li>
+<li><a href="scaling/caching/" title="Mempercepat pembacaan dengan cache-aside, mengelola TTL dan eviksi LRU, menjaga data tetap segar, dan menghindari cache stampede saat satu kunci populer kedaluwarsa.">Caching</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="data" data-total="2">
+<img class="chap__art" src="sections/data.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Data
+
+<p class="chap__desc">Skala database, replikasi, sharding, dan konsistensi.</p>
+<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Data">
+<form method="dialog" class="chap__dialog-head"><strong>Data</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="data/db-scaling/" title="Menaikkan kapasitas database lewat indeks, read replica, dan sharding, serta melihat kenapa memilih kunci shard dan cara membaginya menentukan seberapa mahal penambahan server nanti.">Menskalakan Database</a><small>4 mnt</small></li>
+<li><a href="data/consistency/" title="Memahami konsistensi kuat dan eventual, kenapa replikasi menimbulkan pembacaan basi, cara menjaga read-your-writes, dan quorum sebagai kompromi antara kecepatan dan kebenaran.">Konsistensi Data</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="async" data-total="2">
+<img class="chap__art" src="sections/async.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Asinkron
+
+<p class="chap__desc">Queue, retry, dan backpressure supaya sistem nggak tumbang.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Asinkron">
+<form method="dialog" class="chap__dialog-head"><strong>Asinkron</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="async/queues/" title="Memisahkan produsen dan konsumen dengan antrean, memahami pengiriman at-least-once, dead-letter queue, dan kenapa pekerjaan di belakang antrean harus aman diulang.">Antrean Pesan</a><small>3 mnt</small></li>
+<li><a href="async/retries-backpressure/" title="Menahan sistem agar nggak tumbang saat produsen lebih cepat dari konsumen, dengan antrean berbatas, backpressure, dan membuang beban dengan sengaja.">Backpressure dan Load Shedding</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="reliability" data-total="2">
+<img class="chap__art" src="sections/reliability.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Keandalan
+
+<p class="chap__desc">Timeout, circuit breaker, dan mode kegagalan.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Keandalan">
+<form method="dialog" class="chap__dialog-head"><strong>Keandalan</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="reliability/timeouts-circuit-breaker/" title="Mencegah satu layanan lambat menjatuhkan seluruh sistem dengan timeout yang tegas dan circuit breaker yang berpindah antara closed, open, dan half-open.">Timeout dan Circuit Breaker</a><small>3 mnt</small></li>
+<li><a href="reliability/failure-modes/" title="Menghitung ketersediaan sebagai persentase downtime, memahami komponen seri dan paralel, mengenali titik kegagalan tunggal, dan membatasi radius ledakan sebuah kegagalan.">Mode Kegagalan dan Ketersediaan</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="practice" data-total="2">
+<img class="chap__art" src="sections/practice.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Praktik
+
+<p class="chap__desc">Merancang pemendek URL dan cara memilih trade-off.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Praktik">
+<form method="dialog" class="chap__dialog-head"><strong>Praktik</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="practice/url-shortener/" title="Menerapkan seluruh alur desain pada soal klasik pemendek URL, dari estimasi beban dan penyandian base62 sampai cache untuk jalur baca yang dominan, dengan prototipe kecil yang bisa dijalankan.">Merancang Pemendek URL</a><small>3 mnt</small></li>
+<li><a href="practice/choosing-tradeoffs/" title="Membandingkan opsi desain lewat matriks berbobot, menghindari rekayasa berlebihan, dan menilai usulan arsitektur dari AI agent dengan pertanyaan yang tepat.">Memilih Trade-off dengan Sadar</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+</div>
+
+<div class="home-sample">
+
+<div class="home-sample__text">
+
+## Seperti ini isi babnya
+
+Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+
+<a class="sample-link" href="getting-started/requirements-estimation/">Dari bab Estimasi Kebutuhan</a>
+
+</div>
+
+<div class="hero-term"><div class="hero-term__bar"><span>estimasi.js</span></div><pre>{"const rps = 1_000_000 / 86400;\nconsole.log(rps.toFixed(1));"}</pre><pre>{"11.6"}</pre></div>
+
+</div>
+
+## Cocok untuk siapa
+
+<div class="fit">
+<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Developer menengah yang mau naik ke senior</li><li>Yang bersiap untuk sesi desain sistem</li><li>Yang perlu menilai arsitektur usulan AI agent</li></ul></div>
+<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>JavaScript dasar dan Node.js 22 ke atas</li><li>Paham dasar HTTP dan database</li><li>Nggak perlu pengalaman skala besar</li></ul></div>
+<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Bisa memperkirakan beban dan kapasitas</li><li>Bisa memilih cache, queue, dan replikasi dengan alasan</li><li>Bisa menjelaskan trade-off sebuah desain</li></ul></div>
+</div>
+
+## Jalur belajar
+
+<ol class="path">
+<li><strong>Mulai</strong><span><a href="getting-started/requirements-estimation/">Kebutuhan dan Estimasi Beban</a><a href="getting-started/building-blocks/">Blok Bangunan Sistem Web</a></span></li>
+<li><strong>Skala</strong><span><a href="scaling/load-balancing/">Load Balancing</a><a href="scaling/caching/">Caching</a></span></li>
+<li><strong>Data</strong><span><a href="data/db-scaling/">Menskalakan Database</a><a href="data/consistency/">Konsistensi Data</a></span></li>
+<li><strong>Asinkron</strong><span><a href="async/queues/">Antrean Pesan</a><a href="async/retries-backpressure/">Backpressure dan Load Shedding</a></span></li>
+<li><strong>Keandalan</strong><span><a href="reliability/timeouts-circuit-breaker/">Timeout dan Circuit Breaker</a><a href="reliability/failure-modes/">Mode Kegagalan dan Ketersediaan</a></span></li>
+<li><strong>Praktik</strong><span><a href="practice/url-shortener/">Merancang Pemendek URL</a><a href="practice/choosing-tradeoffs/">Memilih Trade-off dengan Sadar</a></span></li>
+</ol>
+
+## Cara belajar di sini
+
+<div class="how">
+<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 4 menit per bab</span></div>
+<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
+<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
+<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+</div>
+
+## Pertanyaan umum
+
+<div class="faq">
+<details>
+<summary>Perlu pengalaman di perusahaan besar?</summary>
+<p>Nggak. Semua angka dan simulasi dibuat kecil supaya konsepnya terlihat jelas.</p>
+</details>
+<details>
+<summary>Apakah ada diagram arsitektur?</summary>
+<p>Ada beberapa, tapi fokusnya pada kode simulasi yang bisa kamu ubah angkanya.</p>
+</details>
+<details>
+<summary>Cocok untuk wawancara?</summary>
+<p>Ya, cara berpikirnya sama: kebutuhan dulu, lalu angka, lalu trade-off.</p>
+</details>
+</div>
+
+<div class="cta">
+<div><strong>Mulai dari bab 1</strong><span>Kebutuhan dan Estimasi Beban</span></div>
+<a href="getting-started/requirements-estimation/">Buka bab</a>
+</div>

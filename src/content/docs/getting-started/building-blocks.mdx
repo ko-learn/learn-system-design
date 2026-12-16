@@ -1,0 +1,61 @@
+---
+title: Blok Bangunan Sistem Web
+description: Mengenal komponen standar arsitektur web (DNS, CDN, load balancer, server aplikasi, cache, database, antrean) dan menelusuri latensi sebuah permintaan yang melewati lapisan-lapisan itu.
+sidebar:
+  order: 2
+---
+
+Hampir semua sistem web disusun dari beberapa blok yang itu-itu juga. Desain yang baik bukan soal menemukan blok baru, tapi soal memilih blok mana yang perlu dan menyusunnya sesuai beban.
+
+## Blok-blok utamanya
+
+Perjalanan permintaan biasanya begini. DNS menerjemahkan nama situs menjadi alamat. CDN (content delivery network) melayani berkas statis dari server yang dekat dengan pengguna. Load balancer membagi permintaan dinamis ke beberapa server aplikasi. Server aplikasi menjalankan logika. Cache menyimpan hasil yang sering diminta di memori. Database menyimpan data yang tahan lama. Antrean menampung pekerjaan yang boleh diselesaikan belakangan, dan penyimpanan objek menyimpan berkas besar seperti gambar.
+
+Nggak semua sistem butuh semuanya. Situs kecil bisa berjalan dengan satu server dan satu database. Setiap blok yang kamu tambah ialah satu hal lagi yang bisa rusak, perlu dipantau, dan perlu dipelajari tim. Tambahkan blok saat angka beban memintanya.
+
+## Stateless dan stateful
+
+Pembagi paling penting antar-blok ialah apakah ia menyimpan keadaan. Server aplikasi sebaiknya stateless: nggak menyimpan apa pun milik pengguna di memorinya sendiri, jadi permintaan berikutnya boleh dilayani server mana saja. Keadaan, seperti sesi dan data pengguna, tinggal di blok yang memang dirancang menyimpannya: database dan cache. Server yang stateless mudah digandakan, diganti, dan dimulai ulang tanpa merusak siapa pun.
+
+## Menelusuri latensi
+
+Setiap blok menambah waktu. Simulasi berikut menjumlahkan latensi perjalanan sebuah permintaan, dengan dan tanpa cache. Angkanya fiktif tapi proporsinya realistis.
+
+```js
+const latencyMs = {
+  dns: 20,
+  loadBalancer: 1,
+  app: 5,
+  cacheLookup: 1,
+  database: 30,
+};
+
+function request({ cacheHit }) {
+  let total = latencyMs.dns + latencyMs.loadBalancer + latencyMs.app + latencyMs.cacheLookup;
+  if (!cacheHit) total += latencyMs.database;
+  return total;
+}
+
+console.log('cache hit :', request({ cacheHit: true }), 'ms');
+console.log('cache miss:', request({ cacheHit: false }), 'ms');
+```
+
+```text
+cache hit : 27 ms
+cache miss: 57 ms
+```
+
+Cache menghemat seluruh perjalanan ke database, yaitu separuh lebih dari total waktu. Lihat juga bahwa DNS memakan lebih banyak waktu daripada logika aplikasi. Itu sebabnya klien memakai ulang koneksi dan menyimpan hasil DNS.
+
+## Bagaimana blok saling mengisi
+
+Pasangan blok yang sering muncul bersama: load balancer dengan beberapa server stateless supaya kapasitas bisa ditambah dan satu server mati nggak menjatuhkan layanan. Cache di depan database supaya data populer nggak menekan penyimpanan. Antrean di antara web dan pekerjaan berat, seperti mengirim email atau membuat laporan, supaya pengguna nggak menunggu proses yang lama. Bab-bab berikutnya membahas tiap pasangan itu dengan simulasi.
+
+Satu kebiasaan baik saat menggambar arsitektur: untuk setiap kotak, tulis jawaban dua pertanyaan. Apa yang terjadi kalau kotak ini mati? Dan apa yang terjadi kalau bebannya sepuluh kali lipat? Kalau jawabannya "semuanya berhenti" untuk kotak yang cuma ada satu, kamu menemukan titik kegagalan tunggal.
+
+## Ringkasan
+
+- Blok umum: DNS, CDN, load balancer, server aplikasi, cache, database, antrean, dan penyimpanan objek.
+- Tambahkan blok hanya saat angka beban memintanya, karena tiap blok menambah risiko dan biaya perawatan.
+- Server aplikasi sebaiknya stateless. Keadaan tinggal di database dan cache.
+- Setiap blok menambah latensi, dan cache menghemat perjalanan ke database yang paling mahal.

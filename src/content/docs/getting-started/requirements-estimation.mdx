@@ -1,0 +1,76 @@
+---
+title: Kebutuhan dan Estimasi Beban
+description: Menggali kebutuhan fungsional dan non-fungsional sebelum menggambar arsitektur, lalu menghitung kasar jumlah permintaan per detik dan kebutuhan penyimpanan dari angka pengguna.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Kesalahan paling mahal dalam desain sistem terjadi sebelum satu kotak pun digambar: merancang untuk masalah yang salah. Dua langkah awal, menggali kebutuhan dan menghitung kasar bebannya, menentukan apakah satu server cukup atau kamu memang butuh seratus.
+
+## Kebutuhan fungsional dan non-fungsional
+
+Kebutuhan fungsional menjawab "apa yang dilakukan sistem": pengguna bisa memendekkan tautan, membuka tautan pendek, dan melihat statistik klik. Kebutuhan non-fungsional menjawab "seberapa baik": berapa pengguna, seberapa cepat, seberapa sering boleh mati, seberapa lama data disimpan. Bagian kedua inilah yang membentuk arsitektur. Pemendek tautan untuk seratus pengguna dan untuk seratus juta pengguna punya fungsi yang sama, tapi desain yang sama sekali berbeda.
+
+Sebelum merancang, tanyakan hal-hal ini dan catat jawabannya:
+
+- Berapa pengguna aktif harian, dan seberapa cepat jumlahnya tumbuh?
+- Apakah beban lebih banyak membaca atau menulis?
+- Berapa lambat yang masih bisa diterima, dan berapa kali boleh gagal dalam sebulan?
+- Data mana yang nggak boleh hilang, dan mana yang boleh dibuat ulang?
+
+## Hitung kasar
+
+Estimasi nggak perlu presisi, cukup benar dalam orde besarnya. Tujuannya membedakan "ratusan permintaan per detik" dari "ratusan ribu". Mulai dari jumlah pengguna, kalikan dengan aksi per pengguna, bagi dengan jumlah detik dalam sehari. Satu hari punya 86.400 detik, dan membulatkannya ke 100 ribu sering cukup untuk hitungan di kepala.
+
+```js
+const rps = 1_000_000 / 86400;
+console.log(rps.toFixed(1));
+```
+
+```text
+11.6
+```
+
+Sejuta permintaan per hari ternyata cuma sekitar 12 permintaan per detik. Angka ini sering mengejutkan: sistem yang terdengar besar, kalau dihitung, kadang bisa dilayani satu server biasa.
+
+Beban nggak merata sepanjang hari, jadi hitung juga puncaknya. Aturan praktis: puncak sekitar dua sampai tiga kali rata-rata. Fungsi berikut menghitung beban dan penyimpanan dari asumsi yang bisa kamu ubah.
+
+```js
+function estimate({ dailyUsers, actionsPerUser, bytesPerAction, peakFactor = 3 }) {
+  const perDay = dailyUsers * actionsPerUser;
+  const avgRps = perDay / 86400;
+  const storageGbPerYear = (perDay * bytesPerAction * 365) / 1e9;
+  return {
+    avgRps: Math.round(avgRps),
+    peakRps: Math.round(avgRps * peakFactor),
+    storageGbPerYear: Math.round(storageGbPerYear),
+  };
+}
+
+console.log(estimate({ dailyUsers: 1_000_000, actionsPerUser: 10, bytesPerAction: 500 }));
+console.log(estimate({ dailyUsers: 50_000_000, actionsPerUser: 20, bytesPerAction: 500 }));
+```
+
+```text
+{ avgRps: 116, peakRps: 347, storageGbPerYear: 1825 }
+{ avgRps: 11574, peakRps: 34722, storageGbPerYear: 182500 }
+```
+
+Skenario pertama masih nyaman untuk satu database yang dikelola dengan baik. Skenario kedua, dengan puncak 35 ribu permintaan per detik dan 180 terabita per tahun, jelas butuh pembagian beban dan penyimpanan terdistribusi. Angka menentukan keputusan, bukan perasaan.
+
+## Angka yang perlu diingat
+
+Beberapa angka latensi layak dihafal supaya estimasimu masuk akal: membaca dari memori sekitar 100 nanodetik, dari SSD sekitar 100 mikrodetik, perjalanan jaringan dalam satu pusat data sekitar setengah milidetik, dan antar-benua sekitar 150 milidetik. Jarak dan jaringan hampir selalu lebih mahal daripada komputasi.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent mengusulkan arsitektur, tanyakan satu hal sebelum yang lain: "berapa permintaan per detik yang kamu asumsikan?" Usulan dengan banyak layanan, antrean, dan cache tanpa satu angka beban pun biasanya ditulis dari kebiasaan, bukan dari kebutuhan.
+</Aside>
+
+## Ringkasan
+
+- Kebutuhan non-fungsional, seperti skala, latensi, dan ketersediaan, yang membentuk arsitektur.
+- Hitung kasar beban dari pengguna harian: aksi per hari dibagi 86.400, lalu kalikan faktor puncak.
+- Estimasi cukup benar dalam orde besar, dan sering menunjukkan bahwa satu server sudah cukup.
+- Minta angka beban dari setiap usulan arsitektur, termasuk yang datang dari AI agent.

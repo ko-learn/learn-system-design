@@ -1,0 +1,92 @@
+---
+title: Timeout dan Circuit Breaker
+description: Mencegah satu layanan lambat menjatuhkan seluruh sistem dengan timeout yang tegas dan circuit breaker yang berpindah antara closed, open, dan half-open.
+sidebar:
+  order: 1
+---
+
+Di sistem terdistribusi, layanan jarang mati dengan rapi. Yang lebih sering terjadi ialah melambat. Layanan yang lambat lebih berbahaya daripada yang mati, karena pemanggilnya menunggu, utasnya tertahan, dan kelambatan itu menjalar ke seluruh rantai.
+
+## Timeout: jangan menunggu selamanya
+
+Setiap panggilan keluar harus punya batas waktu. Tanpa timeout, satu layanan yang nggak menjawab menahan sumber daya milik pemanggil tanpa akhir: koneksi, memori, dan utas. Dalam beberapa menit, semua sumber daya habis dan pemanggil ikut mati, padahal ia sendiri sehat.
+
+Pilih timeout dari data, bukan tebakan: lihat persentil ke-99 latensi normal, lalu beri sedikit ruang di atasnya. Timeout yang terlalu longgar nggak melindungi apa pun, dan yang terlalu ketat membuat panggilan sehat gagal tanpa perlu. Di Node.js, `AbortSignal.timeout(ms)` bisa diberikan ke `fetch` untuk membatalkan panggilan yang melewati batas.
+
+## Circuit breaker
+
+Timeout melindungi satu panggilan. Tapi kalau layanan yang dituju memang sedang rusak, mengirim permintaan demi permintaan hanya memperburuk keadaan, baik untuknya maupun untukmu. Circuit breaker, seperti sekring listrik, memutus aliran saat terlalu banyak kegagalan.
+
+Ia punya tiga keadaan. Closed: semua permintaan lewat. Setelah beberapa kegagalan berturut-turut, ia berpindah ke open: permintaan langsung ditolak tanpa menghubungi layanan, sehingga pemanggil cepat gagal dan layanan yang sakit diberi waktu pulih. Setelah jeda, ia masuk half-open: satu permintaan percobaan dilewatkan. Kalau berhasil, kembali ke closed. Kalau gagal, kembali ke open.
+
+```js
+class CircuitBreaker {
+  constructor(maxFailures, cooldown) {
+    this.maxFailures = maxFailures;
+    this.cooldown = cooldown;
+    this.state = 'closed';
+    this.failures = 0;
+    this.openedAt = 0;
+  }
+
+  call(now, fn) {
+    if (this.state === 'open') {
+      if (now - this.openedAt < this.cooldown) return 'ditolak cepat';
+      this.state = 'half-open';
+    }
+    try {
+      const result = fn();
+      this.state = 'closed';
+      this.failures = 0;
+      return result;
+    } catch {
+      this.failures++;
+      if (this.state === 'half-open' || this.failures >= this.maxFailures) {
+        this.state = 'open';
+        this.openedAt = now;
+      }
+      return 'gagal';
+    }
+  }
+}
+
+const breaker = new CircuitBreaker(2, 10);
+let healthy = false;
+const service = () => {
+  if (!healthy) throw new Error('layanan rusak');
+  return 'ok';
+};
+
+const log = (t) => console.log(`t=${t}`, breaker.call(t, service), `[${breaker.state}]`);
+log(0);
+log(1);
+log(2);
+log(5);
+healthy = true;
+log(11);
+log(12);
+```
+
+```text
+t=0 gagal [closed]
+t=1 gagal [open]
+t=2 ditolak cepat [open]
+t=5 ditolak cepat [open]
+t=11 ok [closed]
+t=12 ok [closed]
+```
+
+Dua kegagalan pertama membuka sekring. Pada t=2 dan t=5 permintaan ditolak seketika tanpa menyentuh layanan. Setelah masa tunggu sepuluh satuan waktu, percobaan pada t=11 berhasil dan sekring menutup lagi.
+
+## Apa yang dilakukan saat ditolak
+
+Circuit breaker hanya berguna kalau pemanggil punya rencana untuk penolakan cepat. Beberapa pilihan: kembalikan data dari cache yang agak basi, tampilkan bagian halaman tanpa fitur yang rusak, atau beri pesan jujur ke pengguna. Ini disebut degradasi yang anggun: sistem tetap melayani yang bisa dilayani. Rekomendasi produk yang mati nggak seharusnya menggagalkan pembayaran.
+
+Pasangkan breaker dengan retry yang terkendali. Retry yang agresif terhadap layanan yang sedang runtuh menambah beban pada saat ia paling lemah, dan breaker memutus lingkaran itu.
+
+## Ringkasan
+
+- Setiap panggilan keluar butuh timeout, dipilih dari data latensi nyata.
+- Circuit breaker berpindah closed, open, dan half-open untuk memberi layanan yang sakit waktu pulih.
+- Saat ditolak cepat, pemanggil perlu rencana: cache, fitur yang dilepas, atau pesan yang jujur.
+- Layanan yang melambat lebih berbahaya daripada yang mati, karena kelambatan menjalar ke pemanggilnya.

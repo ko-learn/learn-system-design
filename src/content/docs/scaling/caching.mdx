@@ -1,0 +1,124 @@
+---
+title: Caching
+description: Mempercepat pembacaan dengan cache-aside, mengelola TTL dan eviksi LRU, menjaga data tetap segar, dan menghindari cache stampede saat satu kunci populer kedaluwarsa.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Cache menyimpan hasil yang mahal dihitung atau diambil, supaya permintaan berikutnya bisa dijawab dari tempat yang cepat. Ia alat peningkat kinerja paling efektif, dan sumber bug paling licik: data basi.
+
+## Cache-aside
+
+Pola yang paling umum disebut cache-aside. Aplikasi mengecek cache dulu. Kalau ada (hit), langsung pakai. Kalau nggak ada (miss), ambil dari database, simpan ke cache, lalu kembalikan. Aplikasi yang mengurus cache, jadi cache bisa mati tanpa merusak apa pun, hanya lebih lambat.
+
+```js
+const cache = new Map();
+let dbReads = 0;
+
+function readFromDb(id) {
+  dbReads++;
+  return { id, name: `produk-${id}` };
+}
+
+function getProduct(id) {
+  if (cache.has(id)) return cache.get(id);
+  const value = readFromDb(id);
+  cache.set(id, value);
+  return value;
+}
+
+for (const id of [1, 2, 1, 1, 3, 2, 1]) getProduct(id);
+console.log('baca database:', dbReads, 'dari 7 permintaan');
+```
+
+```text
+baca database: 3 dari 7 permintaan
+```
+
+Tujuh permintaan cuma memicu tiga pembacaan database. Perbandingan hit terhadap total, yaitu rasio hit, ialah ukuran utama kesehatan cache. Di sini 4 dari 7, sekitar 57 persen.
+
+## Memori terbatas: eviksi LRU
+
+Cache nggak bisa tumbuh tanpa batas. Saat penuh, ia harus membuang sesuatu. Strategi populer ialah LRU (least recently used): buang yang paling lama nggak disentuh. `Map` di JavaScript mengingat urutan penyisipan, sehingga LRU bisa dibuat singkat.
+
+```js
+class LruCache {
+  constructor(limit) {
+    this.limit = limit;
+    this.map = new Map();
+  }
+
+  get(key) {
+    if (!this.map.has(key)) return undefined;
+    const value = this.map.get(key);
+    this.map.delete(key);
+    this.map.set(key, value);
+    return value;
+  }
+
+  set(key, value) {
+    this.map.delete(key);
+    this.map.set(key, value);
+    if (this.map.size > this.limit) this.map.delete(this.map.keys().next().value);
+  }
+}
+
+const lru = new LruCache(2);
+lru.set('a', 1);
+lru.set('b', 2);
+lru.get('a');
+lru.set('c', 3);
+console.log([...lru.map.keys()]);
+```
+
+```text
+[ 'a', 'c' ]
+```
+
+Kunci `b` dibuang karena `a` baru saja dibaca, jadi `b` yang paling lama nggak disentuh.
+
+## Data basi dan TTL
+
+Masalah tersulit: kapan isi cache dianggap salah? Cara paling sederhana ialah TTL (time to live), yaitu batas umur tiap entri. Setelah lewat, entri dianggap kedaluwarsa dan diambil ulang. TTL pendek membuat data lebih segar tapi rasio hit turun. Cara lain ialah menghapus entri saat datanya berubah, yang lebih segar tapi lebih rumit karena setiap tempat yang mengubah data harus ingat menghapus cache. Ada guyonan lama bahwa dua hal tersulit di ilmu komputer ialah penamaan dan invalidasi cache.
+
+## Cache stampede
+
+Bayangkan kunci yang sangat populer kedaluwarsa. Seribu permintaan tiba bersamaan, semuanya miss, dan semuanya menyerbu database untuk data yang sama. Itu stampede. Salah satu penangkalnya ialah menggabungkan permintaan yang sedang berjalan: kalau sudah ada yang mengambil kunci itu, yang lain menunggu hasilnya.
+
+```js
+const inflight = new Map();
+let dbReads = 0;
+
+async function slowRead(key) {
+  dbReads++;
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  return `nilai-${key}`;
+}
+
+function load(key) {
+  if (!inflight.has(key)) {
+    inflight.set(key, slowRead(key).finally(() => inflight.delete(key)));
+  }
+  return inflight.get(key);
+}
+
+const results = await Promise.all(Array.from({ length: 1000 }, () => load('populer')));
+console.log(results.length, 'permintaan,', dbReads, 'baca database');
+```
+
+```text
+1000 permintaan, 1 baca database
+```
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent menambahkan cache, tanyakan empat hal: apa kuncinya, berapa TTL-nya, kapan entri dihapus saat data berubah, dan apa yang terjadi kalau cache mati. Cache tanpa jawaban untuk keempatnya sering menyajikan data basi tanpa ada yang tahu.
+</Aside>
+
+## Ringkasan
+
+- Cache-aside: cek cache dulu, kalau miss ambil dari sumber lalu simpan.
+- Rasio hit ialah ukuran utama, dan LRU membuang entri yang paling lama nggak disentuh saat penuh.
+- TTL dan penghapusan saat data berubah menjaga data tetap segar. Invalidasi ialah bagian tersulit.
+- Gabungkan permintaan yang sedang berjalan untuk mencegah stampede saat kunci populer kedaluwarsa.

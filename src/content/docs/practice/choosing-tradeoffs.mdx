@@ -1,0 +1,69 @@
+---
+title: Memilih Trade-off dengan Sadar
+description: Membandingkan opsi desain lewat matriks berbobot, menghindari rekayasa berlebihan, dan menilai usulan arsitektur dari AI agent dengan pertanyaan yang tepat.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Nggak ada desain yang terbaik, yang ada hanya desain yang paling cocok untuk kebutuhan tertentu. Setiap pilihan menukar sesuatu dengan sesuatu: kecepatan dengan konsistensi, kesederhanaan dengan skala, biaya dengan ketahanan. Kemampuan paling berharga dalam desain sistem ialah membuat pertukaran itu terlihat.
+
+## Tuliskan opsi dan kriterianya
+
+Kebiasaan yang paling membantu: sebelum memutuskan, tulis dua atau tiga opsi nyata, kriteria yang penting, dan seberapa penting tiap kriteria bagi kasusmu. Matriks berbobot menjadikannya terlihat. Itu nggak membuat keputusan menjadi objektif, tapi memaksa asumsi muncul ke permukaan dan bisa diperdebatkan.
+
+```js
+function rank(options, weights) {
+  return options
+    .map((option) => ({
+      name: option.name,
+      score: Object.entries(weights).reduce((total, [criterion, weight]) => total + weight * option.scores[criterion], 0),
+    }))
+    .sort((a, b) => b.score - a.score);
+}
+
+const weights = { simplicity: 3, scale: 1, cost: 2 };
+const options = [
+  { name: 'monolit + satu database', scores: { simplicity: 5, scale: 2, cost: 5 } },
+  { name: 'layanan terpisah + antrean', scores: { simplicity: 2, scale: 5, cost: 2 } },
+];
+
+for (const row of rank(options, weights)) console.log(row.name, row.score);
+```
+
+```text
+monolit + satu database 27
+layanan terpisah + antrean 15
+```
+
+Dengan bobot yang menekankan kesederhanaan dan biaya, monolit menang jauh. Ubah bobot skala menjadi 5 dan kesederhanaan menjadi 1, dan hasilnya berbalik. Nilai matriks ini bukan angka akhirnya, tapi percakapan yang dipicunya: kenapa skala bobotnya 5? Berapa angka bebannya? Di titik itu estimasi dari bab pertama kembali berguna.
+
+## Rekayasa berlebihan
+
+Kesalahan umum bukan memilih teknologi yang salah, melainkan membangun untuk skala yang belum ada. Layanan mikro, antrean, cache terdistribusi, dan shard untuk aplikasi yang melayani seratus permintaan per hari menambah biaya, kerumitan, dan titik kegagalan, tanpa manfaat. Mulai sederhana, ukur, lalu tambahkan kerumitan saat angka memintanya. Desain yang sederhana lebih mudah dipindahkan ke desain yang kompleks daripada sebaliknya.
+
+Tanda-tanda rekayasa berlebihan: komponen yang nggak bisa kamu jelaskan alasannya dengan satu angka, teknologi yang dipilih karena populer, dan antisipasi "kalau nanti kita sebesar perusahaan X" untuk produk yang belum punya seratus pengguna.
+
+## Pertanyaan untuk usulan arsitektur
+
+Pertanyaan berikut berguna untuk menilai desain apa pun, termasuk usulan dari AI agent:
+
+- Berapa beban yang diasumsikan, dan dari mana angkanya?
+- Apa yang terjadi kalau tiap komponen mati?
+- Apa yang kita tukar dengan pilihan ini, dan apakah itu sesuai kebutuhan?
+- Apa versi paling sederhana yang masih memenuhi kebutuhan, dan kenapa nggak cukup?
+- Bagaimana kita tahu desain ini bermasalah sebelum pengguna yang memberi tahu?
+
+Pertanyaan terakhir sering terlewat. Desain tanpa cara mengukur kesehatannya ialah desain yang menunggu kejutan.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent cenderung mengusulkan arsitektur yang terlihat lengkap dan modern. Minta ia menulis tiga opsi dengan trade-off tertulis, termasuk opsi yang paling sederhana, lalu pilih sendiri. Kalau ia hanya memberi satu desain tanpa alternatif, minta alternatifnya.
+</Aside>
+
+## Ringkasan
+
+- Setiap pilihan desain menukar sesuatu. Tulis opsi, kriteria, dan bobotnya supaya asumsi terlihat.
+- Matriks berbobot memicu percakapan yang berguna, bukan memberi jawaban objektif.
+- Rekayasa berlebihan, yaitu membangun untuk skala yang belum ada, menambah biaya tanpa manfaat.
+- Ajukan pertanyaan beban, kegagalan, pertukaran, alternatif sederhana, dan pemantauan pada setiap usulan arsitektur.

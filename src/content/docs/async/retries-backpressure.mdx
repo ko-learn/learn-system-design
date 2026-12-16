@@ -1,0 +1,79 @@
+---
+title: Backpressure dan Load Shedding
+description: Menahan sistem agar nggak tumbang saat produsen lebih cepat dari konsumen, dengan antrean berbatas, backpressure, dan membuang beban dengan sengaja.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Antrean menyerap lonjakan, tapi nggak ajaib. Kalau permintaan terus datang lebih cepat daripada yang bisa dikerjakan, antrean terus memanjang sampai memori habis atau pengguna menunggu begitu lama sampai jawabannya nggak berguna lagi. Sistem yang sehat tahu kapan harus berkata "cukup".
+
+## Antrean tanpa batas ialah bom waktu
+
+Simulasi berikut memodelkan produsen yang mengirim lima pekerjaan per detik dan konsumen yang hanya sanggup tiga. Selisihnya menumpuk.
+
+```js
+const produced = 5;
+const consumed = 3;
+let depth = 0;
+const history = [];
+
+for (let second = 1; second <= 5; second++) {
+  depth += produced;
+  depth -= Math.min(depth, consumed);
+  history.push(depth);
+}
+console.log('kedalaman antrean per detik:', history);
+console.log('lama tunggu pekerjaan terakhir:', Math.round(depth / consumed), 'detik');
+```
+
+```text
+kedalaman antrean per detik: [ 2, 4, 6, 8, 10 ]
+lama tunggu pekerjaan terakhir: 3 detik
+```
+
+Setelah lima detik, ada sepuluh pekerjaan menunggu dan pekerjaan terakhir menunggu tiga detik. Kalau berlangsung berjam-jam, antrean membengkak dan waktu tunggu merambat tanpa batas. Sistemnya "masih hidup" tapi sebenarnya gagal: semua jawaban datang terlambat.
+
+## Batasi antrean dan tolak yang berlebih
+
+Solusi pertama: beri antrean ukuran maksimum. Saat penuh, tolak pekerjaan baru dengan jelas, misalnya dengan balasan 503 atau 429. Menolak sebagian lebih baik daripada menerima semuanya lalu menjawab semuanya terlambat. Pembuangan beban dengan sengaja ini disebut load shedding.
+
+```js
+const LIMIT = 4;
+const queue = [];
+let rejected = 0;
+
+for (let i = 1; i <= 10; i++) {
+  if (queue.length >= LIMIT) rejected++;
+  else queue.push(i);
+}
+console.log('diterima:', queue.length, 'ditolak:', rejected);
+```
+
+```text
+diterima: 4 ditolak: 6
+```
+
+Pekerjaan yang diterima akan selesai dengan waktu tunggu yang terbatas. Pekerjaan yang ditolak diberi tahu sekarang, jadi klien bisa mencoba lagi nanti atau memberi pesan ke pengguna.
+
+## Backpressure: menekan balik ke produsen
+
+Menolak ialah cara kasar. Cara yang lebih halus ialah backpressure, yaitu konsumen memberi sinyal ke produsen supaya memperlambat diri. Contoh akrab: aliran data (stream) di Node.js. Saat penerima belum siap, `write()` mengembalikan `false`, dan penulis yang baik berhenti sampai ada sinyal `drain`. Di antrean pesan, setara dengan membatasi jumlah pesan yang diambil sekaligus oleh pekerja, dan di API setara dengan membalas 429 beserta `Retry-After`.
+
+Intinya, tekanan harus mengalir mundur sepanjang rantai. Kalau hanya satu lapisan yang membatasi, lapisan di depannya tetap menumpuk pekerjaan.
+
+## Prioritaskan yang penting
+
+Saat harus membuang, jangan membuang acak. Tetapkan mana yang tetap dilayani: pembayaran lebih penting daripada statistik, pengguna berbayar lebih penting daripada anonim, pembacaan sering lebih murah ditolak daripada penulisan. Pisahkan antrean untuk kelas yang berbeda supaya lonjakan di satu kelas nggak mencekik kelas lain.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent merancang antrean atau pekerja, periksa tiga angka di desainnya: ukuran maksimum antrean, batas waktu tunggu, dan apa yang terjadi saat antrean penuh. Kalau salah satu nggak ada, minta ia menambahkannya sebelum kode dianggap selesai.
+</Aside>
+
+## Ringkasan
+
+- Antrean tanpa batas menumpuk saat produsen lebih cepat dari konsumen, dan jawaban datang makin terlambat.
+- Batasi antrean dan tolak pekerjaan berlebih dengan jelas (load shedding).
+- Backpressure membuat konsumen menekan balik ke produsen, dan tekanan harus mengalir sepanjang rantai.
+- Tentukan prioritas dan pisahkan antrean per kelas supaya yang penting tetap dilayani.

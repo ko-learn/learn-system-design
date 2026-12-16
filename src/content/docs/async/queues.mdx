@@ -1,0 +1,94 @@
+---
+title: Antrean Pesan
+description: Memisahkan produsen dan konsumen dengan antrean, memahami pengiriman at-least-once, dead-letter queue, dan kenapa pekerjaan di belakang antrean harus aman diulang.
+sidebar:
+  order: 1
+---
+
+Nggak semua pekerjaan harus selesai sebelum pengguna mendapat jawaban. Mengirim email konfirmasi, membuat thumbnail, atau menghitung laporan bisa dikerjakan belakangan. Antrean memisahkan pihak yang meminta pekerjaan dari pihak yang mengerjakannya.
+
+## Kenapa antrean
+
+Tanpa antrean, server web mengerjakan semuanya sendiri: pengguna menunggu sampai email terkirim, dan kalau layanan email lambat, seluruh permintaan ikut lambat. Dengan antrean, server cuma menaruh pesan "kirim email ke Ani" dan langsung menjawab. Pekerja terpisah mengambil pesan dan mengerjakannya sesuai kemampuannya. Keuntungannya ada tiga: pengguna dapat jawaban cepat, lonjakan beban diserap antrean alih-alih menjatuhkan sistem, dan produsen serta konsumen bisa diskalakan sendiri-sendiri.
+
+Harganya: pekerjaan selesai belakangan, jadi urutan dan keberhasilan nggak langsung kelihatan. Kamu butuh cara memantau antrean dan menangani kegagalan.
+
+## Pengiriman at-least-once
+
+Kebanyakan antrean menjamin pesan terkirim setidaknya sekali (at-least-once). Pekerja mengambil pesan, mengerjakannya, lalu mengonfirmasi (ack). Kalau pekerja mati sebelum ack, antrean menganggap pesan itu belum selesai dan mengirimnya lagi. Jaminan ini aman dari kehilangan, tapi berarti sebuah pesan bisa diproses lebih dari sekali.
+
+Simulasi berikut memperlihatkan pekerja yang gagal pada percobaan pertama untuk pesan tertentu. Setelah tiga kegagalan, pesan dipindahkan ke dead-letter queue, yaitu tempat menyimpan pesan bermasalah untuk diperiksa manusia.
+
+```js
+const MAX_ATTEMPTS = 3;
+const queue = [
+  { id: 1, attempts: 0, poison: false },
+  { id: 2, attempts: 0, poison: true },
+  { id: 3, attempts: 0, poison: false },
+];
+const done = [];
+const deadLetter = [];
+
+function work(message) {
+  if (message.poison) throw new Error('gagal diproses');
+}
+
+while (queue.length > 0) {
+  const message = queue.shift();
+  message.attempts++;
+  try {
+    work(message);
+    done.push(message.id);
+  } catch {
+    if (message.attempts >= MAX_ATTEMPTS) deadLetter.push(message.id);
+    else queue.push(message);
+  }
+}
+
+console.log('selesai:', done);
+console.log('dead-letter:', deadLetter);
+```
+
+```text
+selesai: [ 1, 3 ]
+dead-letter: [ 2 ]
+```
+
+Pesan nomor 2 selalu gagal. Tanpa batas percobaan dan dead-letter queue, ia akan berputar selamanya dan menghabiskan kapasitas pekerja. Pesan semacam itu disebut poison message.
+
+## Pekerjaan harus idempoten
+
+Karena pesan bisa datang lebih dari sekali, pekerjaan di belakang antrean harus aman diulang. Cara sederhananya: simpan id pesan yang sudah diproses, dan lewati yang sudah ada.
+
+```js
+const processed = new Set();
+const sent = [];
+
+function handle(message) {
+  if (processed.has(message.id)) return;
+  sent.push(`email ke ${message.to}`);
+  processed.add(message.id);
+}
+
+for (const message of [{ id: 'm1', to: 'ani' }, { id: 'm1', to: 'ani' }, { id: 'm2', to: 'budi' }]) {
+  handle(message);
+}
+console.log(sent);
+```
+
+```text
+[ 'email ke ani', 'email ke budi' ]
+```
+
+Pesan `m1` datang dua kali, tapi Ani cuma menerima satu email. Tanpa pemeriksaan itu, pengiriman ganda hanya soal waktu.
+
+## Urutan dan pemantauan
+
+Jangan mengandalkan urutan kecuali antreanmu menjaminnya, dan biasanya jaminan itu hanya berlaku per kunci atau per partisi. Pantau tiga hal: kedalaman antrean, umur pesan tertua, dan jumlah isi dead-letter. Antrean yang terus bertambah panjang berarti pekerja kalah cepat dari produsen.
+
+## Ringkasan
+
+- Antrean memisahkan produsen dari konsumen, menyerap lonjakan, dan membuat jawaban ke pengguna cepat.
+- Pengiriman at-least-once berarti pesan bisa diproses lebih dari sekali, jadi pekerjaan harus idempoten.
+- Batasi jumlah percobaan dan pindahkan pesan bermasalah ke dead-letter queue.
+- Pantau kedalaman antrean, umur pesan tertua, dan isi dead-letter.

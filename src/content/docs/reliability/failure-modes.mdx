@@ -1,0 +1,78 @@
+---
+title: Mode Kegagalan dan Ketersediaan
+description: Menghitung ketersediaan sebagai persentase downtime, memahami komponen seri dan paralel, mengenali titik kegagalan tunggal, dan membatasi radius ledakan sebuah kegagalan.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Semua komponen akhirnya gagal: disk rusak, jaringan putus, rilis buruk, atau cuma pusat data kehilangan listrik. Desain yang baik nggak berusaha mencegah semua kegagalan, tapi memastikan kegagalan satu bagian nggak menjatuhkan semuanya.
+
+## Berapa banyak downtime
+
+Ketersediaan dinyatakan dalam persen waktu sistem melayani, sering disebut jumlah sembilan. Angka yang tampak kecil ternyata berarti banyak jam. Hitungannya sederhana: persentase ketidaktersediaan dikalikan jumlah jam dalam setahun.
+
+```js
+const hoursPerYear = 24 * 365;
+
+for (const availability of [0.99, 0.999, 0.9999]) {
+  const downtime = hoursPerYear * (1 - availability);
+  console.log(`${availability * 100}% -> ${downtime.toFixed(2)} jam per tahun`);
+}
+```
+
+```text
+99% -> 87.60 jam per tahun
+99.9% -> 8.76 jam per tahun
+99.99% -> 0.88 jam per tahun
+```
+
+Satu sembilan tambahan memangkas downtime sepuluh kali lipat, tapi biayanya naik jauh lebih besar. Target 99,99 persen hanya sekitar 53 menit per tahun, termasuk semua rilis dan pemeliharaan. Tentukan target dari kebutuhan bisnis, bukan dari rasa ingin yang terbaik.
+
+## Seri melemahkan, paralel menguatkan
+
+Kalau sebuah permintaan harus melewati beberapa komponen berurutan, ketersediaannya dikalikan. Tiga komponen yang masing-masing 99,9 persen menghasilkan sistem yang lebih buruk dari ketiganya. Sebaliknya, dua salinan yang masing-masing 99,9 persen dan saling menggantikan hanya gagal kalau keduanya gagal bersamaan.
+
+```js
+const part = 0.999;
+
+const series = part * part * part;
+const parallel = 1 - (1 - part) * (1 - part);
+
+console.log('tiga komponen berurutan :', (series * 100).toFixed(4) + '%');
+console.log('dua salinan paralel     :', (parallel * 100).toFixed(4) + '%');
+```
+
+```text
+tiga komponen berurutan : 99.7003%
+dua salinan paralel     : 99.9999%
+```
+
+Pelajarannya: kurangi komponen yang harus berurutan, dan gandakan yang penting. Redundansi mengubah 99,9 persen menjadi 99,9999 persen. Tapi hitungan ini mengandaikan kegagalan terjadi bebas satu sama lain. Dua salinan di rak yang sama dan di sumber listrik yang sama bisa mati bersamaan.
+
+## Titik kegagalan tunggal
+
+Titik kegagalan tunggal ialah komponen yang kalau mati, semuanya berhenti, dan cuma ada satu. Cari satu per satu di gambar arsitekturmu: satu database tanpa replica, satu load balancer, satu server DNS, satu orang yang tahu cara memulihkan. Tanyakan untuk tiap kotak: kalau ini mati sekarang, apa yang terjadi? Jawaban "semuanya" menunjuk apa yang perlu digandakan lebih dulu.
+
+## Radius ledakan
+
+Selain mencegah, batasi dampak. Bagi sistem jadi sel atau kompartemen yang terpisah, supaya satu kegagalan hanya menjangkau sebagian pengguna atau fitur. Beberapa teknik yang sering dipakai:
+
+- Bulkhead: pisahkan kolam sumber daya per fitur, supaya fitur yang runtuh nggak menghabiskan sumber daya fitur lain.
+- Rilis bertahap: kirim versi baru ke satu persen pengguna dulu, dan hentikan kalau galatnya naik.
+- Beberapa zona atau wilayah: gagalnya satu pusat data nggak mematikan layanan.
+- Fitur yang bisa dimatikan lewat flag, supaya bagian yang bermasalah dilepas tanpa rilis ulang.
+
+Kegagalan terbesar sering datang dari perubahan sendiri, bukan perangkat keras. Karena itu rilis bertahap dan cara kembali yang cepat sama pentingnya dengan server cadangan.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Minta agent menyebut, untuk setiap komponen di desain yang ia usulkan, apa yang terjadi saat komponen itu mati dan bagaimana sistem pulih. Desain yang nggak bisa menjawab untuk satu komponen punya titik kegagalan tunggal tersembunyi.
+</Aside>
+
+## Ringkasan
+
+- Ketersediaan 99,9 persen berarti sekitar 8,76 jam downtime per tahun. Tiap sembilan tambahan jauh lebih mahal.
+- Komponen berurutan mengalikan ketersediaan dan melemahkannya. Salinan paralel menguatkannya.
+- Cari titik kegagalan tunggal dengan bertanya apa yang terjadi saat tiap komponen mati.
+- Batasi radius ledakan dengan bulkhead, rilis bertahap, banyak zona, dan flag fitur.
