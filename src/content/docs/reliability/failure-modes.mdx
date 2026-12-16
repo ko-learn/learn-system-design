@@ -1,61 +1,61 @@
 ---
-title: Mode Kegagalan dan Ketersediaan
-description: Menghitung ketersediaan sebagai persentase downtime, memahami komponen seri dan paralel, mengenali titik kegagalan tunggal, dan membatasi radius ledakan sebuah kegagalan.
+title: "Failure Modes and Availability"
+description: "Compute availability as a percentage of downtime, understand serial and parallel components, recognize single points of failure, and limit the blast radius of a failure."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Semua komponen akhirnya gagal: disk rusak, jaringan putus, rilis buruk, atau cuma pusat data kehilangan listrik. Desain yang baik nggak berusaha mencegah semua kegagalan, tapi memastikan kegagalan satu bagian nggak menjatuhkan semuanya.
+All components fail in the end: a disk breaks, the network drops, a bad release goes out, or a whole data center just loses power. Good design doesn't try to prevent every failure, it makes sure the failure of one part doesn't bring everything down.
 
-![Ilustrasi untuk bab Mode Kegagalan dan Ketersediaan](../../../assets/chapter-art/reliability-failure-modes.svg)
+![Illustration for the chapter Failure Modes and Availability](../../../assets/chapter-art/reliability-failure-modes.svg)
 
-## Berapa banyak downtime
+## How much downtime
 
-Ketersediaan dinyatakan dalam persen waktu sistem melayani, sering disebut jumlah sembilan. Angka yang tampak kecil ternyata berarti banyak jam. Hitungannya sederhana: persentase ketidaktersediaan dikalikan jumlah jam dalam setahun.
+Availability is expressed as the percentage of time the system serves, often called the number of nines. A number that looks small turns out to mean many hours. The math is simple: the percentage of unavailability times the number of hours in a year.
 
-| Ketersediaan | Downtime per tahun |
+| Availability | Downtime per year |
 | --- | --- |
-| 99% | 87,60 jam |
-| 99,9% | 8,76 jam |
-| 99,99% | 0,88 jam |
+| 99% | 87.60 hours |
+| 99.9% | 8.76 hours |
+| 99.99% | 0.88 hours |
 
-Satu sembilan tambahan memangkas downtime sepuluh kali lipat, tapi biayanya naik jauh lebih besar. Target 99,99 persen hanya sekitar 53 menit per tahun, termasuk semua rilis dan pemeliharaan. Tentukan target dari kebutuhan bisnis, bukan dari rasa ingin yang terbaik.
+One extra nine cuts downtime tenfold, but the cost rises much more. A target of 99.99 percent is only about 53 minutes a year, including all releases and maintenance. Set the target from the business need, not from a wish for the best.
 
-## Seri melemahkan, paralel menguatkan
+## Serial weakens, parallel strengthens
 
-Kalau sebuah permintaan harus melewati beberapa komponen berurutan, ketersediaannya dikalikan. Tiga komponen yang masing-masing 99,9 persen menghasilkan sistem yang lebih buruk dari ketiganya. Sebaliknya, dua salinan yang masing-masing 99,9 persen dan saling menggantikan hanya gagal kalau keduanya gagal bersamaan.
+If a request has to pass through several components in a row, their availabilities multiply. Three components that are each 99.9 percent make a system worse than any of the three. On the other hand, two copies that are each 99.9 percent and replace each other only fail if both fail at the same time.
 
-| Susunan | Ketersediaan |
+| Setup | Availability |
 | --- | --- |
-| Tiga komponen berurutan (masing-masing 99,9%) | 99,7003% |
-| Dua salinan paralel (masing-masing 99,9%) | 99,9999% |
+| Three components in a row (each 99.9%) | 99.7003% |
+| Two copies in parallel (each 99.9%) | 99.9999% |
 
-Pelajarannya: kurangi komponen yang harus berurutan, dan gandakan yang penting. Redundansi mengubah 99,9 persen menjadi 99,9999 persen. Tapi hitungan ini mengandaikan kegagalan terjadi bebas satu sama lain. Dua salinan di rak yang sama dan di sumber listrik yang sama bisa mati bersamaan.
+The lesson: reduce the components that must be in a row, and duplicate the important ones. Redundancy turns 99.9 percent into 99.9999 percent. But this math assumes failures happen independently of each other. Two copies in the same rack and on the same power source can die together.
 
-## Titik kegagalan tunggal
+## Single points of failure
 
-Titik kegagalan tunggal ialah komponen yang kalau mati, semuanya berhenti, dan cuma ada satu. Cari satu per satu di gambar arsitekturmu: satu database tanpa replica, satu load balancer, satu server DNS, satu orang yang tahu cara memulihkan. Tanyakan untuk tiap kotak: kalau ini mati sekarang, apa yang terjadi? Jawaban "semuanya" menunjuk apa yang perlu digandakan lebih dulu.
+A single point of failure is a component that stops everything when it dies, and exists only once. Look for them one by one in your architecture diagram: one database with no replica, one load balancer, one DNS server, one person who knows how to recover. For each box ask: if this dies right now, what happens? An answer of "everything" points to what to duplicate first.
 
-## Radius ledakan
+## Blast radius
 
-Selain mencegah, batasi dampak. Bagi sistem jadi sel atau kompartemen yang terpisah, supaya satu kegagalan hanya menjangkau sebagian pengguna atau fitur. Beberapa teknik yang sering dipakai:
+Besides prevention, limit the impact. Split the system into separate cells or compartments, so one failure only reaches part of the users or features. A few techniques that are often used:
 
-- Bulkhead: pisahkan kolam sumber daya per fitur, supaya fitur yang runtuh nggak menghabiskan sumber daya fitur lain.
-- Rilis bertahap: kirim versi baru ke satu persen pengguna dulu, dan hentikan kalau galatnya naik.
-- Beberapa zona atau wilayah: gagalnya satu pusat data nggak mematikan layanan.
-- Fitur yang bisa dimatikan lewat flag, supaya bagian yang bermasalah dilepas tanpa rilis ulang.
+- Bulkheads: separate resource pools per feature, so a feature that collapses doesn't use up the resources of other features.
+- Gradual releases: send the new version to one percent of users first, and stop if errors go up.
+- Several zones or regions: the loss of one data center doesn't take the service down.
+- Features that can be switched off with a flag, so the troubled part is removed without a new release.
 
-Kegagalan terbesar sering datang dari perubahan sendiri, bukan perangkat keras. Karena itu rilis bertahap dan cara kembali yang cepat sama pentingnya dengan server cadangan.
+The biggest failures often come from your own changes, not from hardware. That is why gradual releases and a fast way back matter as much as backup servers.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Minta agent menyebut, untuk setiap komponen di desain yang ia usulkan, apa yang terjadi saat komponen itu mati dan bagaimana sistem pulih. Desain yang nggak bisa menjawab untuk satu komponen punya titik kegagalan tunggal tersembunyi.
+<Aside type="tip" title="If an AI agent does the work">
+Ask the agent to say, for every component in the design it proposes, what happens when that component dies and how the system recovers. A design that can't answer for one component has a hidden single point of failure.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Ketersediaan 99,9 persen berarti sekitar 8,76 jam downtime per tahun. Tiap sembilan tambahan jauh lebih mahal.
-- Komponen berurutan mengalikan ketersediaan dan melemahkannya. Salinan paralel menguatkannya.
-- Cari titik kegagalan tunggal dengan bertanya apa yang terjadi saat tiap komponen mati.
-- Batasi radius ledakan dengan bulkhead, rilis bertahap, banyak zona, dan flag fitur.
+- Availability of 99.9 percent means about 8.76 hours of downtime a year. Each extra nine costs far more.
+- Components in a row multiply availability and weaken it. Copies in parallel strengthen it.
+- Find single points of failure by asking what happens when each component dies.
+- Limit the blast radius with bulkheads, gradual releases, several zones, and feature flags.

@@ -1,32 +1,32 @@
 ---
-title: Caching
-description: Mempercepat pembacaan dengan cache-aside, mengelola TTL dan eviksi LRU, menjaga data tetap segar, dan menghindari cache stampede saat satu kunci populer kedaluwarsa.
+title: "Caching"
+description: "Speed up reads with cache-aside, manage TTL and LRU eviction, keep data fresh, and avoid a cache stampede when one popular key expires."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Cache menyimpan hasil yang mahal dihitung atau diambil, supaya permintaan berikutnya bisa dijawab dari tempat yang cepat. Ia alat peningkat kinerja paling efektif, dan sumber bug paling licik: data basi.
+A cache stores results that are expensive to compute or fetch, so the next request can be answered from a fast place. It is the most effective performance tool, and the sneakiest source of bugs: stale data.
 
-![Ilustrasi untuk bab Caching](../../../assets/chapter-art/scaling-caching.svg)
+![Illustration for the chapter Caching](../../../assets/chapter-art/scaling-caching.svg)
 
 ## Cache-aside
 
-Pola yang paling umum disebut cache-aside. Aplikasi mengecek cache dulu. Kalau ada (hit), langsung pakai. Kalau nggak ada (miss), ambil dari database, simpan ke cache, lalu kembalikan. Aplikasi yang mengurus cache, jadi cache bisa mati tanpa merusak apa pun, hanya lebih lambat.
+The most common pattern is called cache-aside. The application checks the cache first. If it is there (a hit), use it right away. If it isn't (a miss), fetch from the database, store it in the cache, then return it. The application takes care of the cache, so the cache can die without breaking anything, only making things slower.
 
-![Alur cache-aside](../../../assets/diagrams/cache-aside.svg)
+![The cache-aside flow](../../../assets/diagrams/cache-aside.svg)
 
-| Permintaan | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| Request | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Produk | 1 | 2 | 1 | 1 | 3 | 2 | 1 |
-| Hasil | miss | miss | hit | hit | miss | hit | hit |
+| Product | 1 | 2 | 1 | 1 | 3 | 2 | 1 |
+| Result | miss | miss | hit | hit | miss | hit | hit |
 
-Tujuh permintaan cuma memicu tiga pembacaan database. Perbandingan hit terhadap total, yaitu rasio hit, ialah ukuran utama kesehatan cache. Di sini 4 dari 7, sekitar 57 persen.
+Seven requests cause only three database reads. The ratio of hits to the total, the hit rate, is the main measure of a cache's health. Here it is 4 out of 7, about 57 percent.
 
-## Memori terbatas: eviksi LRU
+## Limited memory: LRU eviction
 
-Cache nggak bisa tumbuh tanpa batas. Saat penuh, ia harus membuang sesuatu. Strategi populer ialah LRU (least recently used): buang yang paling lama nggak disentuh. `Map` di JavaScript mengingat urutan penyisipan, sehingga LRU bisa dibuat singkat.
+A cache can't grow without limit. When it is full, it has to throw something out. A popular strategy is LRU (least recently used): throw out whatever has gone untouched the longest. The JavaScript `Map` remembers insertion order, so an LRU can be written briefly.
 
 ```js
 class LruCache {
@@ -62,25 +62,25 @@ console.log([...lru.map.keys()]);
 [ 'a', 'c' ]
 ```
 
-Kunci `b` dibuang karena `a` baru saja dibaca, jadi `b` yang paling lama nggak disentuh.
+The key `b` is thrown out because `a` was just read, so `b` is the one that has gone untouched the longest.
 
-## Data basi dan TTL
+## Stale data and TTL
 
-Masalah tersulit: kapan isi cache dianggap salah? Cara paling sederhana ialah TTL (time to live), yaitu batas umur tiap entri. Setelah lewat, entri dianggap kedaluwarsa dan diambil ulang. TTL pendek membuat data lebih segar tapi rasio hit turun. Cara lain ialah menghapus entri saat datanya berubah, yang lebih segar tapi lebih rumit karena setiap tempat yang mengubah data harus ingat menghapus cache. Ada guyonan lama bahwa dua hal tersulit di ilmu komputer ialah penamaan dan invalidasi cache.
+The hardest problem: when is the content of the cache considered wrong? The simplest way is a TTL (time to live), a limit on the age of each entry. Once it passes, the entry counts as expired and is fetched again. A short TTL keeps data fresher but lowers the hit rate. Another way is to delete the entry when the data changes, which is fresher but more complicated because every place that changes the data has to remember to clear the cache. There is an old joke that the two hardest things in computer science are naming and cache invalidation.
 
 ## Cache stampede
 
-Bayangkan kunci yang sangat populer kedaluwarsa. Seribu permintaan tiba bersamaan, semuanya miss, dan semuanya menyerbu database untuk data yang sama. Itu stampede. Salah satu penangkalnya ialah menggabungkan permintaan yang sedang berjalan: kalau sudah ada yang mengambil kunci itu, yang lain menunggu hasilnya.
+Imagine a very popular key expires. A thousand requests arrive at once, all of them miss, and all of them rush at the database for the same data. That is a stampede. One remedy is to merge the requests that are in flight: if someone is already fetching that key, the others wait for the result.
 
-Hasilnya: seribu permintaan serentak untuk kunci yang sama hanya memicu satu pembacaan database, karena yang lain menunggu hasil permintaan pertama.
+The result: a thousand simultaneous requests for the same key cause only one database read, because the others wait for the result of the first request.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menambahkan cache, tanyakan empat hal: apa kuncinya, berapa TTL-nya, kapan entri dihapus saat data berubah, dan apa yang terjadi kalau cache mati. Cache tanpa jawaban untuk keempatnya sering menyajikan data basi tanpa ada yang tahu.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent adds a cache, ask four things: what is the key, what is the TTL, when is an entry deleted when the data changes, and what happens if the cache dies. A cache with no answers to all four often serves stale data without anyone knowing.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Cache-aside: cek cache dulu, kalau miss ambil dari sumber lalu simpan.
-- Rasio hit ialah ukuran utama, dan LRU membuang entri yang paling lama nggak disentuh saat penuh.
-- TTL dan penghapusan saat data berubah menjaga data tetap segar. Invalidasi ialah bagian tersulit.
-- Gabungkan permintaan yang sedang berjalan untuk mencegah stampede saat kunci populer kedaluwarsa.
+- Cache-aside: check the cache first, and on a miss fetch from the source and store it.
+- The hit rate is the main measure, and LRU throws out the entry untouched the longest when full.
+- TTL and deleting on change keep data fresh. Invalidation is the hardest part.
+- Merge in-flight requests to prevent a stampede when a popular key expires.

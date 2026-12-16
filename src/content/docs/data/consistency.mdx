@@ -1,57 +1,57 @@
 ---
-title: Konsistensi Data
-description: Memahami konsistensi kuat dan eventual, kenapa replikasi menimbulkan pembacaan basi, cara menjaga read-your-writes, dan quorum sebagai kompromi antara kecepatan dan kebenaran.
+title: "Data Consistency"
+description: "Understand strong and eventual consistency, why replication causes stale reads, how to keep read-your-writes, and quorum as a compromise between speed and correctness."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Begitu data disimpan di lebih dari satu tempat, muncul pertanyaan yang nggak ada di satu server: apakah semua salinan selalu sama? Jawaban jujurnya sering "belum, tapi sebentar lagi". Memahami celah itu membedakan sistem yang bekerja dari yang bikin kejutan.
+Once data is stored in more than one place, a question appears that doesn't exist on a single server: are all the copies always the same? The honest answer is often "not yet, but soon". Understanding that gap is what separates a system that works from one that surprises you.
 
-![Ilustrasi untuk bab Konsistensi Data](../../../assets/chapter-art/data-consistency.svg)
+![Illustration for the chapter Data Consistency](../../../assets/chapter-art/data-consistency.svg)
 
-## Konsistensi kuat dan eventual
+## Strong and eventual consistency
 
-Konsistensi kuat menjamin setiap pembacaan melihat penulisan terakhir. Itu nyaman, tapi mahal: penulisan harus menunggu semua salinan, dan kalau satu salinan nggak terjangkau, sistem berhenti. Konsistensi eventual melonggarkannya: penulisan segera dikonfirmasi, salinan lain menyusul beberapa saat kemudian, dan untuk sementara pembacaan bisa menemui data lama. Hampir semua sistem terdistribusi besar memakai konsistensi eventual untuk sebagian datanya, karena itu harga yang dibayar demi kecepatan dan ketersediaan.
+Strong consistency guarantees every read sees the latest write. That is comfortable, but expensive: a write has to wait for all the copies, and if one copy can't be reached, the system stops. Eventual consistency loosens that: a write is confirmed right away, the other copies catch up a little later, and for a while a read can run into old data. Almost every large distributed system uses eventual consistency for some of its data, because that is the price paid for speed and availability.
 
-Teorema CAP merangkumnya: saat jaringan terputus (partisi), kamu harus memilih antara konsistensi dan ketersediaan. Kamu nggak bisa mendapatkan keduanya. Pilihan itu bukan teknis semata, tapi keputusan bisnis: saldo bank lebih baik menolak transaksi daripada salah, tapi jumlah suka di media sosial boleh tertinggal beberapa detik.
+The CAP theorem sums it up: when the network is cut (a partition), you have to choose between consistency and availability. You can't have both. That choice isn't purely technical, it is a business decision: a bank balance should refuse a transaction rather than be wrong, but the like count on social media can lag a few seconds.
 
-## Replika yang tertinggal
+## A replica that lags behind
 
-Tabel berikut memodelkan satu database utama (leader) dan satu salinan (follower) yang menerima pembaruan dengan jeda dua langkah.
+The table below models one main database (the leader) and one copy (the follower) that receives updates with a delay of two steps.
 
-| Waktu | Leader | Follower | Pembacaan dari follower |
+| Time | Leader | Follower | Read from the follower |
 | --- | --- | --- | --- |
-| t0 | profil = nama baru | belum ada | kosong |
-| t1 | profil = nama baru | belum ada | kosong |
-| t2 | profil = nama baru | profil = nama baru | nama baru |
+| t0 | profile = new name | not there yet | empty |
+| t1 | profile = new name | not there yet | empty |
+| t2 | profile = new name | profile = new name | new name |
 
-Pengguna menyimpan profilnya, memuat ulang halaman, dan melihat nama lama, karena pembacaan dilayani follower yang belum menyusul. Dari sisi pengguna, perubahannya hilang.
+A user saves their profile, reloads the page, and sees the old name, because the read was served by a follower that hasn't caught up. From the user's side, the change is gone.
 
-## Menjaga read-your-writes
+## Keeping read-your-writes
 
-Keluhan di atas punya nama: pelanggaran read-your-writes, yaitu pengguna nggak melihat penulisannya sendiri. Penangkal yang umum ialah mengarahkan pembacaan pengguna itu ke leader sesaat setelah ia menulis, misalnya selama beberapa detik, dan membiarkan pembacaan lain tetap ke follower. Cara lain: menyimpan nomor versi dari penulisan terakhir pengguna, dan menolak membaca dari follower yang versinya lebih lama.
+The complaint above has a name: a read-your-writes violation, where users don't see their own write. The usual remedy is to send that user's reads to the leader for a short time after they write, for example a few seconds, and let other reads keep going to the followers. Another way: store the version number of the user's last write, and refuse to read from a follower with an older version.
 
 ## Quorum
 
-Untuk sistem tanpa leader tunggal, quorum memberi kompromi yang bisa diatur. Data disimpan di N salinan. Penulisan dianggap sukses setelah W salinan mengonfirmasi, dan pembacaan menanyakan R salinan lalu memakai yang terbaru. Selama R + W lebih besar dari N, setiap pembacaan pasti menyentuh setidaknya satu salinan yang punya penulisan terakhir.
+For systems with no single leader, a quorum gives a compromise you can tune. Data is stored in N copies. A write counts as successful once W copies confirm it, and a read asks R copies and uses the newest one. As long as R + W is greater than N, every read is sure to touch at least one copy that has the latest write.
 
-| N | W | R | R + W lebih besar dari N? | Pembacaan pasti terbaru? |
+| N | W | R | Is R + W greater than N? | Is the read sure to be the newest? |
 | --- | --- | --- | --- | --- |
-| 3 | 2 | 2 | 4 > 3, ya | ya |
-| 3 | 1 | 1 | 2 > 3, nggak | nggak |
-| 3 | 3 | 1 | 4 > 3, ya | ya |
+| 3 | 2 | 2 | 4 > 3, yes | yes |
+| 3 | 1 | 1 | 2 > 3, no | no |
+| 3 | 3 | 1 | 4 > 3, yes | yes |
 
-Pilihan W=2 dan R=2 menyeimbangkan keduanya. W=3 dan R=1 membuat pembacaan cepat tapi penulisan gagal kalau satu salinan mati. Angka-angka ini ialah tuas yang kamu putar sesuai kebutuhan.
+W=2 and R=2 balance the two. W=3 and R=1 makes reads fast but writes fail if one copy is down. These numbers are dials you turn to fit your needs.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menambahkan replica atau cache baca, tanyakan: apa yang dilihat pengguna tepat setelah menyimpan sesuatu? Minta tes yang menulis lalu langsung membaca, dan perhatikan apakah hasilnya bisa basi.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent adds a replica or a read cache, ask: what does the user see right after saving something? Ask for a test that writes and then reads right away, and watch whether the result can be stale.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Konsistensi kuat menjamin pembacaan melihat penulisan terakhir, tapi mahal. Konsistensi eventual lebih cepat dan tersedia, dengan risiko data basi sementara.
-- Saat partisi jaringan, kamu memilih konsistensi atau ketersediaan. Pilihannya bergantung pada bisnis.
-- Pelanggaran read-your-writes diatasi dengan membaca dari leader sesaat setelah menulis.
-- Quorum dengan R + W lebih besar dari N menjamin pembacaan menyentuh salinan terbaru.
+- Strong consistency guarantees reads see the latest write, but it is expensive. Eventual consistency is faster and more available, with the risk of temporarily stale data.
+- In a network partition, you choose consistency or availability. The choice depends on the business.
+- A read-your-writes violation is fixed by reading from the leader for a short time after writing.
+- A quorum with R + W greater than N guarantees reads touch the newest copy.

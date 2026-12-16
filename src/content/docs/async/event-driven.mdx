@@ -1,21 +1,21 @@
 ---
-title: Arsitektur Berbasis Peristiwa
-description: Membangun layanan yang bereaksi terhadap peristiwa lewat publish dan subscribe, memahami keuntungan keterlepasan antar-layanan, dan biayanya seperti urutan, duplikat, dan sulitnya melacak alur.
+title: "Event-Driven Architecture"
+description: "Build services that react to events through publish and subscribe, understand the benefit of decoupling services, and its costs: ordering, duplicates, and the difficulty of tracing the flow."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Pada arsitektur biasa, satu layanan memanggil layanan lain secara langsung dan menunggu jawaban. Pada arsitektur berbasis peristiwa, layanan hanya mengumumkan sesuatu yang terjadi, dan siapa pun yang tertarik bereaksi. Pengumumnya nggak perlu tahu siapa yang mendengarkan.
+In an ordinary architecture, one service calls another directly and waits for the answer. In an event-driven one, a service just announces that something happened, and anyone who is interested reacts. The announcer doesn't need to know who is listening.
 
-![Ilustrasi untuk bab Arsitektur Berbasis Peristiwa](../../../assets/chapter-art/async-event-driven.svg)
+![Illustration for the chapter Event-Driven Architecture](../../../assets/chapter-art/async-event-driven.svg)
 
-## Publish dan subscribe
+## Publish and subscribe
 
-Saat pesanan dibuat, layanan pesanan menerbitkan peristiwa `order.created`. Layanan pengiriman, penagihan, dan notifikasi masing-masing berlangganan dan mengerjakan bagiannya. Menambah layanan baru, misalnya analitik, cukup berlangganan tanpa mengubah layanan pesanan sama sekali.
+When an order is created, the order service publishes an `order.created` event. The shipping, billing, and notification services each subscribe and do their own part. Adding a new service, say analytics, only takes a subscription, with no change to the order service at all.
 
-![Alur publish dan subscribe](../../../assets/diagrams/pubsub-flow.svg)
+![The publish and subscribe flow](../../../assets/diagrams/pubsub-flow.svg)
 
 ```js
 const subscribers = {};
@@ -28,44 +28,44 @@ function publish(topic, event) {
   for (const handler of subscribers[topic] ?? []) handler(event);
 }
 
-subscribe('order.created', (e) => console.log('pengiriman: siapkan', e.orderId));
-subscribe('order.created', (e) => console.log('penagihan: buat tagihan', e.orderId));
-subscribe('order.created', (e) => console.log('notifikasi: kirim email', e.orderId));
+subscribe('order.created', (e) => console.log('shipping: prepare', e.orderId));
+subscribe('order.created', (e) => console.log('billing: create invoice', e.orderId));
+subscribe('order.created', (e) => console.log('notification: send email', e.orderId));
 
 publish('order.created', { orderId: 'A1' });
 ```
 
 ```text
-pengiriman: siapkan A1
-penagihan: buat tagihan A1
-notifikasi: kirim email A1
+shipping: prepare A1
+billing: create invoice A1
+notification: send email A1
 ```
 
-Satu peristiwa memicu tiga reaksi yang saling nggak tahu. Pada sistem nyata, penghubungnya ialah broker pesan seperti Kafka atau RabbitMQ, dan reaksinya berjalan di proses terpisah.
+One event triggers three reactions that don't know about each other. In a real system, the link between them is a message broker like Kafka or RabbitMQ, and the reactions run in separate processes.
 
-## Keuntungan
+## The benefits
 
-Keterlepasan ialah keuntungan utama. Layanan bisa dikembangkan dan di-deploy sendiri-sendiri. Kalau satu pendengar mati, peristiwa menunggu di broker dan diproses saat ia hidup lagi, jadi pengumumnya nggak ikut gagal. Beban juga mudah diskalakan dengan menambah pekerja pada pendengar yang lambat.
+Decoupling is the main benefit. Services can be developed and deployed on their own. If one listener dies, the event waits at the broker and is handled when it comes back, so the announcer doesn't fail with it. Load is also easy to scale by adding workers to a slow listener.
 
-## Biayanya
+## The cost
 
-Keterlepasan membawa harga. Alurnya jadi tersebar: untuk memahami apa yang terjadi setelah pesanan dibuat, kamu harus mengumpulkan reaksi dari banyak layanan, dan nggak ada satu tempat yang menunjukkan semuanya. Urutan bisa kacau, sehingga `order.cancelled` bisa tiba sebelum `order.created` di pendengar tertentu. Peristiwa bisa tiba dua kali, jadi pendengar harus idempoten seperti dibahas di bab antrean. Dan kegagalan kini terjadi diam-diam, jauh dari pemicunya.
+Decoupling has a price. The flow gets spread out: to understand what happens after an order is created, you have to collect the reactions from many services, and no single place shows everything. Order can get scrambled, so `order.cancelled` can arrive before `order.created` at a certain listener. Events can arrive twice, so listeners must be idempotent, as covered in the queues chapter. And failures now happen quietly, far from what triggered them.
 
-## Merancang peristiwa
+## Designing events
 
-Peristiwa menyatakan fakta yang sudah terjadi, bukan perintah. `order.created` lebih tepat daripada `send.email`, karena yang pertama nggak mengikat penerima pada tindakan tertentu. Sertakan cukup data supaya pendengar nggak perlu bertanya balik, dan beri id unik serta waktu. Rancang peristiwa seperti API publik: sekali dipakai, mengubahnya butuh perhatian pada kompatibilitas.
+An event states a fact that has already happened, not a command. `order.created` is a better name than `send.email`, because the first doesn't tie the receiver to a particular action. Include enough data so listeners don't have to ask back, and give each event a unique id and a time. Design events like a public API: once they are in use, changing them takes care about compatibility.
 
-## Kapan memilihnya
+## When to choose it
 
-Pilih gaya ini saat beberapa layanan perlu bereaksi terhadap satu kejadian, atau saat pekerjaan nggak harus selesai sebelum pengguna dijawab. Untuk alur yang perlu jawaban langsung dan konsisten, seperti mengecek saldo sebelum menolak transaksi, panggilan langsung tetap lebih tepat. Banyak sistem baik mencampur keduanya.
+Choose this style when several services need to react to one occurrence, or when the work doesn't have to finish before the user gets an answer. For flows that need an immediate and consistent answer, like checking a balance before rejecting a transaction, a direct call is still a better fit. Many good systems mix both.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent merancang alur berbasis peristiwa, tanyakan: apa yang terjadi jika peristiwa datang dua kali, atau nggak berurutan, dan di mana kita melihat seluruh alurnya? Minta id korelasi di setiap peristiwa supaya alurnya bisa dilacak.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent designs an event-driven flow, ask: what happens if an event arrives twice, or out of order, and where do we see the whole flow? Ask for a correlation id on every event so the flow can be traced.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Layanan menerbitkan peristiwa, dan layanan lain berlangganan tanpa saling mengenal.
-- Keuntungannya keterlepasan, ketahanan terhadap pendengar yang mati, dan skala mudah.
-- Biayanya alur tersebar, urutan nggak terjamin, duplikat, dan kegagalan yang diam.
-- Peristiwa menyatakan fakta, membawa id unik, dan pendengar harus idempoten.
+- A service publishes events, and other services subscribe without knowing each other.
+- The benefits are decoupling, resilience to dead listeners, and easy scaling.
+- The costs are a spread-out flow, no guaranteed order, duplicates, and quiet failures.
+- Events state facts, carry a unique id, and listeners must be idempotent.

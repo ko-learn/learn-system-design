@@ -1,6 +1,6 @@
 # Learn System Design
 
-An Indonesian-language website: Merancang sistem yang tumbuh. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
+An English-language website: Merancang sistem yang tumbuh. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The site is published at https://ko-learn.github.io/learn-system-design/.
 
@@ -23,12 +23,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Kebutuhan dan Estimasi Beban, Blok Bangunan Sistem Web |
-| `scaling/` | Load Balancing, Caching, Merancang Rate Limiter |
-| `data/` | Menskalakan Database, Konsistensi Data, Sharding dan Partisi Data |
-| `async/` | Antrean Pesan, Backpressure dan Load Shedding, Arsitektur Berbasis Peristiwa |
-| `reliability/` | Timeout dan Circuit Breaker, Mode Kegagalan dan Ketersediaan |
-| `practice/` | Merancang Pemendek URL, Memilih Trade-off dengan Sadar, Latihan Estimasi Kapasitas |
+| `getting-started/` | Requirements and Load Estimation, Building Blocks of a Web System |
+| `scaling/` | Load Balancing, Caching, Designing a Rate Limiter |
+| `data/` | Scaling the Database, Data Consistency, Sharding and Data Partitioning |
+| `async/` | Message Queues, Backpressure and Load Shedding, Event-Driven Architecture |
+| `reliability/` | Timeouts and Circuit Breakers, Failure Modes and Availability |
+| `practice/` | Designing a URL Shortener, Choosing Trade-offs on Purpose, A Capacity Estimation Exercise |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

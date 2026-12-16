@@ -1,50 +1,50 @@
 ---
-title: Timeout dan Circuit Breaker
-description: Mencegah satu layanan lambat menjatuhkan seluruh sistem dengan timeout yang tegas dan circuit breaker yang berpindah antara closed, open, dan half-open.
+title: "Timeouts and Circuit Breakers"
+description: "Keep one slow service from taking down the whole system with firm timeouts and a circuit breaker that moves between closed, open, and half-open."
 sidebar:
   order: 1
 ---
 
-Di sistem terdistribusi, layanan jarang mati dengan rapi. Yang lebih sering terjadi ialah melambat. Layanan yang lambat lebih berbahaya daripada yang mati, karena pemanggilnya menunggu, utasnya tertahan, dan kelambatan itu menjalar ke seluruh rantai.
+In distributed systems, services rarely die cleanly. What happens more often is that they slow down. A slow service is more dangerous than a dead one, because its callers wait, their threads get held, and the slowness spreads down the whole chain.
 
-![Ilustrasi untuk bab Timeout dan Circuit Breaker](../../../assets/chapter-art/reliability-timeouts-circuit-breaker.svg)
+![Illustration for the chapter Timeouts and Circuit Breakers](../../../assets/chapter-art/reliability-timeouts-circuit-breaker.svg)
 
-## Timeout: jangan menunggu selamanya
+## Timeouts: don't wait forever
 
-Setiap panggilan keluar harus punya batas waktu. Tanpa timeout, satu layanan yang nggak menjawab menahan sumber daya milik pemanggil tanpa akhir: koneksi, memori, dan utas. Dalam beberapa menit, semua sumber daya habis dan pemanggil ikut mati, padahal ia sendiri sehat.
+Every outgoing call must have a time limit. Without a timeout, one service that doesn't answer holds the caller's resources without end: connections, memory, and threads. Within minutes, all the resources are gone and the caller dies too, even though it was healthy itself.
 
-Pilih timeout dari data, bukan tebakan: lihat persentil ke-99 latensi normal, lalu beri sedikit ruang di atasnya. Timeout yang terlalu longgar nggak melindungi apa pun, dan yang terlalu ketat membuat panggilan sehat gagal tanpa perlu. Di Node.js, `AbortSignal.timeout(ms)` bisa diberikan ke `fetch` untuk membatalkan panggilan yang melewati batas.
+Choose a timeout from data, not a guess: look at the 99th percentile of normal latency, then add a little room above it. A timeout that is too loose protects nothing, and one that is too tight makes healthy calls fail for no reason. In Node.js, `AbortSignal.timeout(ms)` can be passed to `fetch` to cancel a call that goes over the limit.
 
-## Circuit breaker
+## The circuit breaker
 
-Timeout melindungi satu panggilan. Tapi kalau layanan yang dituju memang sedang rusak, mengirim permintaan demi permintaan hanya memperburuk keadaan, baik untuknya maupun untukmu. Circuit breaker, seperti sekring listrik, memutus aliran saat terlalu banyak kegagalan.
+A timeout protects one call. But if the service being called really is broken, sending request after request only makes things worse, for it and for you. A circuit breaker, like an electrical fuse, cuts the flow when there are too many failures.
 
-![Perpindahan keadaan circuit breaker](../../../assets/diagrams/breaker-states.svg)
+![The state changes of a circuit breaker](../../../assets/diagrams/breaker-states.svg)
 
-Ia punya tiga keadaan. Closed: semua permintaan lewat. Setelah beberapa kegagalan berturut-turut, ia berpindah ke open: permintaan langsung ditolak tanpa menghubungi layanan, sehingga pemanggil cepat gagal dan layanan yang sakit diberi waktu pulih. Setelah jeda, ia masuk half-open: satu permintaan percobaan dilewatkan. Kalau berhasil, kembali ke closed. Kalau gagal, kembali ke open.
+It has three states. Closed: every request goes through. After several failures in a row, it moves to open: requests are rejected right away without contacting the service, so the caller fails fast and the sick service is given time to recover. After a pause, it enters half-open: one trial request is let through. If it succeeds, it goes back to closed. If it fails, it goes back to open.
 
-Contoh dengan batas dua kegagalan berturut-turut dan masa tunggu sepuluh satuan waktu:
+An example with a limit of two failures in a row and a wait time of ten time units:
 
-| Waktu | Layanan | Hasil | Keadaan sesudahnya |
+| Time | Service | Result | State afterward |
 | --- | --- | --- | --- |
-| 0 | rusak | gagal | closed |
-| 1 | rusak | gagal | open |
-| 2 | rusak | ditolak cepat | open |
-| 5 | rusak | ditolak cepat | open |
-| 11 | pulih | ok | closed |
-| 12 | pulih | ok | closed |
+| 0 | broken | failed | closed |
+| 1 | broken | failed | open |
+| 2 | broken | rejected fast | open |
+| 5 | broken | rejected fast | open |
+| 11 | recovered | ok | closed |
+| 12 | recovered | ok | closed |
 
-Dua kegagalan pertama membuka sekring. Pada t=2 dan t=5 permintaan ditolak seketika tanpa menyentuh layanan. Setelah masa tunggu sepuluh satuan waktu, percobaan pada t=11 berhasil dan sekring menutup lagi.
+The first two failures open the fuse. At t=2 and t=5 requests are rejected instantly without touching the service. After the wait time of ten time units, the trial at t=11 succeeds and the fuse closes again.
 
-## Apa yang dilakukan saat ditolak
+## What to do when rejected
 
-Circuit breaker hanya berguna kalau pemanggil punya rencana untuk penolakan cepat. Beberapa pilihan: kembalikan data dari cache yang agak basi, tampilkan bagian halaman tanpa fitur yang rusak, atau beri pesan jujur ke pengguna. Ini disebut degradasi yang anggun: sistem tetap melayani yang bisa dilayani. Rekomendasi produk yang mati nggak seharusnya menggagalkan pembayaran.
+A circuit breaker is only useful if the caller has a plan for a fast rejection. A few choices: return data from a slightly stale cache, show part of the page without the broken feature, or give the user an honest message. This is called graceful degradation: the system keeps serving what it can. A product recommendation service that is down shouldn't make a payment fail.
 
-Pasangkan breaker dengan retry yang terkendali. Retry yang agresif terhadap layanan yang sedang runtuh menambah beban pada saat ia paling lemah, dan breaker memutus lingkaran itu.
+Pair the breaker with controlled retries. Aggressive retries against a service that is collapsing add load at the moment it is weakest, and the breaker cuts that loop.
 
-## Ringkasan
+## Summary
 
-- Setiap panggilan keluar butuh timeout, dipilih dari data latensi nyata.
-- Circuit breaker berpindah closed, open, dan half-open untuk memberi layanan yang sakit waktu pulih.
-- Saat ditolak cepat, pemanggil perlu rencana: cache, fitur yang dilepas, atau pesan yang jujur.
-- Layanan yang melambat lebih berbahaya daripada yang mati, karena kelambatan menjalar ke pemanggilnya.
+- Every outgoing call needs a timeout, chosen from real latency data.
+- A circuit breaker moves between closed, open, and half-open to give a sick service time to recover.
+- When rejected fast, the caller needs a plan: a cache, a feature switched off, or an honest message.
+- A slowing service is more dangerous than a dead one, because the slowness spreads to its callers.

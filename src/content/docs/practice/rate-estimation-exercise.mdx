@@ -1,23 +1,23 @@
 ---
-title: Latihan Estimasi Kapasitas
-description: Menghitung perkiraan lalu lintas, penyimpanan, dan bandwidth dari asumsi sederhana untuk layanan berbagi foto, lalu memeriksa apakah satu mesin cukup atau perlu dibagi.
+title: "A Capacity Estimation Exercise"
+description: "Work out estimates of traffic, storage, and bandwidth from simple assumptions for a photo-sharing service, then check whether one machine is enough or the load must be split."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Estimasi kasar menentukan apakah rancanganmu masuk akal sebelum satu baris kode ditulis. Tujuannya bukan angka tepat, tapi orde besarnya: apakah satu server cukup, atau perlu puluhan?
+A rough estimate tells you whether your design makes sense before a single line of code is written. The goal isn't an exact number, but the order of magnitude: is one server enough, or do you need dozens?
 
-![Ilustrasi untuk bab Latihan Estimasi Kapasitas](../../../assets/chapter-art/practice-rate-estimation-exercise.svg)
+![Illustration for the chapter A Capacity Estimation Exercise](../../../assets/chapter-art/practice-rate-estimation-exercise.svg)
 
-## Soal: layanan berbagi foto
+## The problem: a photo-sharing service
 
-Anggap kita merancang layanan berbagi foto dengan 2 juta pengguna aktif harian. Asumsi yang kita tulis eksplisit supaya bisa diperdebatkan: tiap pengguna melihat 40 foto per hari, dan 1 dari 10 pengguna mengunggah 1 foto per hari. Foto rata-rata 500 KB setelah dikompres.
+Say we are designing a photo-sharing service with 2 million daily active users. We write the assumptions down explicitly so they can be argued about: each user views 40 photos a day, and 1 in 10 users uploads 1 photo a day. A photo averages 500 KB after compression.
 
-## Lalu lintas
+## Traffic
 
-Dari asumsi itu kita hitung berapa permintaan per detik, termasuk puncaknya. Puncak biasanya beberapa kali rata-rata, dan kali ini kita pakai faktor tiga.
+From those assumptions we work out the requests per second, including the peak. The peak is usually several times the average, and this time we use a factor of three.
 
 ```js
 const dailyUsers = 2_000_000;
@@ -32,48 +32,48 @@ const uploads = dailyUsers * uploadShare;
 const viewsPerSec = views / secondsPerDay;
 const uploadsPerSec = uploads / secondsPerDay;
 
-console.log('lihat per detik (rata-rata):', Math.round(viewsPerSec));
-console.log('lihat per detik (puncak x3):', Math.round(viewsPerSec * 3));
-console.log('unggah per detik:', uploadsPerSec.toFixed(1));
+console.log('views per second (average):', Math.round(viewsPerSec));
+console.log('views per second (peak x3):', Math.round(viewsPerSec * 3));
+console.log('uploads per second:', uploadsPerSec.toFixed(1));
 
 const dailyStorageGB = (uploads * photoKB) / 1_000_000;
-console.log('penyimpanan baru per hari (GB):', dailyStorageGB);
-console.log('penyimpanan per tahun (TB):', ((dailyStorageGB * 365) / 1000).toFixed(1));
+console.log('new storage per day (GB):', dailyStorageGB);
+console.log('storage per year (TB):', ((dailyStorageGB * 365) / 1000).toFixed(1));
 
 const peakBandwidthMBps = (viewsPerSec * 3 * photoKB) / 1000;
-console.log('bandwidth puncak (MB/s):', Math.round(peakBandwidthMBps));
+console.log('peak bandwidth (MB/s):', Math.round(peakBandwidthMBps));
 ```
 
 ```text
-lihat per detik (rata-rata): 926
-lihat per detik (puncak x3): 2778
-unggah per detik: 2.3
-penyimpanan baru per hari (GB): 100
-penyimpanan per tahun (TB): 36.5
-bandwidth puncak (MB/s): 1389
+views per second (average): 926
+views per second (peak x3): 2778
+uploads per second: 2.3
+new storage per day (GB): 100
+storage per year (TB): 36.5
+peak bandwidth (MB/s): 1389
 ```
 
-Sekitar 926 foto dilihat per detik rata-rata dan sekitar 2.800 pada puncak. Unggahan hanya sekitar 2 per detik, jauh lebih sedikit. Itu pola umum: baca jauh lebih banyak daripada tulis, jadi cache dan CDN penting.
+About 926 photos are viewed per second on average and about 2,800 at the peak. Uploads are only about 2 per second, far fewer. That is the usual pattern: reads far outnumber writes, so caches and a CDN matter.
 
-## Membaca hasilnya
+## Reading the result
 
-Tiga angka membentuk rancangan. Penyimpanan 36 TB per tahun menunjukkan foto nggak cocok disimpan di database biasa, tapi di penyimpanan objek. Bandwidth puncak sekitar 1.400 MB/s melebihi satu mesin biasa dan hampir pasti harus dilayani CDN dari tepi jaringan. Sedikitnya unggahan berarti jalur tulis sederhana cukup, dan metadata foto kecil muat di satu database dengan replika baca.
+Three numbers shape the design. Storage of 36 TB a year shows that photos don't belong in an ordinary database but in object storage. Peak bandwidth of about 1,400 MB/s is beyond one ordinary machine and almost certainly has to be served by a CDN from the edge of the network. The small number of uploads means a simple write path is enough, and the small photo metadata fits in one database with read replicas.
 
-## Memeriksa kewajaran
+## Checking that it is sensible
 
-Angka estimasi perlu dicek silang. Apakah masuk akal 40 foto per pengguna per hari? Bandingkan dengan layanan sejenis yang kamu kenal. Kesalahan terbesar biasanya ada pada asumsi, bukan perhitungan, jadi tulis asumsinya dan ubah satu per satu untuk melihat mana yang paling memengaruhi hasil.
+The estimated numbers need a cross-check. Does 40 photos per user per day make sense? Compare it with similar services you know. The biggest mistakes are usually in the assumptions, not the arithmetic, so write the assumptions down and change them one at a time to see which affects the result the most.
 
-## Kebiasaan yang membantu
+## A helpful habit
 
-Hafalkan beberapa angka dasar: sehari ada sekitar 86 ribu detik, sejuta permintaan per hari sekitar 12 per detik, dan satu mesin biasa menangani ribuan permintaan sederhana per detik. Dengan angka itu kamu bisa menghitung di kepala dan menyaring rancangan yang jelas nggak masuk akal.
+Memorize a few base numbers: a day has about 86 thousand seconds, a million requests a day is about 12 per second, and one ordinary machine handles thousands of simple requests per second. With those you can count in your head and filter out designs that clearly don't make sense.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent menyajikan estimasi, minta daftar asumsinya secara terpisah dan rumusnya. Ubah satu asumsi besar dan lihat apakah kesimpulan arsitekturnya ikut berubah. Kalau ya, itulah asumsi yang perlu divalidasi.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent presents an estimate, ask for the list of assumptions separately, along with the formulas. Change one big assumption and see whether the architecture conclusion changes with it. If it does, that is the assumption that needs validating.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Tulis asumsi secara eksplisit, lalu hitung lalu lintas, penyimpanan, dan bandwidth.
-- Hitung puncak dengan faktor pengali, bukan hanya rata-rata.
-- Hasil menentukan arsitektur: penyimpanan objek, CDN, atau satu database sudah cukup.
-- Cek kewajaran dan variasikan asumsi untuk melihat mana yang paling berpengaruh.
+- Write the assumptions down explicitly, then work out traffic, storage, and bandwidth.
+- Compute the peak with a multiplier, not just the average.
+- The result shapes the architecture: object storage, a CDN, or whether one database is enough.
+- Check that it is sensible and vary the assumptions to see which matters most.

@@ -1,25 +1,25 @@
 ---
-title: Sharding dan Partisi Data
-description: Membagi data ke beberapa database lewat kunci shard, membandingkan hash dan rentang, dan memahami biaya seperti hot shard, query lintas shard, dan pemindahan data saat jumlah shard berubah.
+title: "Sharding and Data Partitioning"
+description: "Split data across several databases with a shard key, compare hash and range, and understand costs like hot shards, cross-shard queries, and moving data when the number of shards changes."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Satu database punya batas: ruang disk, memori, dan jumlah permintaan per detik. Replika membantu membaca, tapi semua penulisan tetap masuk ke satu mesin. Sharding membagi data ke beberapa mesin, masing-masing memegang sebagian.
+One database has limits: disk space, memory, and requests per second. Replicas help with reading, but all writes still go to a single machine. Sharding splits the data across several machines, each holding a part.
 
-![Ilustrasi untuk bab Sharding dan Partisi Data](../../../assets/chapter-art/data-sharding.svg)
+![Illustration for the chapter Sharding and Data Partitioning](../../../assets/chapter-art/data-sharding.svg)
 
-## Kunci shard
+## The shard key
 
-Setiap baris harus punya aturan yang menentukan mesin mana yang menyimpannya. Aturan itu bekerja pada kunci shard, misalnya id pengguna. Memilih kunci ialah keputusan terpenting, karena sulit diubah belakangan. Kunci yang baik menyebar data dan beban merata, dan sesuai dengan cara data paling sering dicari.
+Every row needs a rule that decides which machine stores it. That rule works on the shard key, for example the user id. Choosing the key is the most important decision, because it is hard to change later. A good key spreads data and load evenly, and matches the way the data is most often looked up.
 
-![Alur memilih shard](../../../assets/diagrams/shard-flow.svg)
+![The flow of choosing a shard](../../../assets/diagrams/shard-flow.svg)
 
-## Dua cara membagi
+## Two ways to split
 
-Cara pertama ialah hash: hitung hash dari kunci lalu ambil sisa bagi jumlah shard. Sebaran biasanya merata, tapi data yang berdekatan tersebar acak. Cara kedua ialah rentang: shard 1 memegang id 1 sampai 1000, shard 2 memegang 1001 sampai 2000, dan seterusnya. Pencarian rentang efisien, tapi beban bisa menumpuk di satu shard.
+The first way is a hash: compute a hash of the key and take the remainder after dividing by the number of shards. The spread is usually even, but data that sits close together is scattered at random. The second way is a range: shard 1 holds ids 1 to 1000, shard 2 holds 1001 to 2000, and so on. Range searches are efficient, but the load can pile up on one shard.
 
 ```js
 function hashShard(userId, shardCount) {
@@ -34,35 +34,35 @@ function rangeShard(userId) {
 
 const recentUsers = [2951, 2952, 2953, 2954, 2955, 2956];
 console.log('hash :', recentUsers.map((id) => hashShard(id, 3)));
-console.log('rentang:', recentUsers.map((id) => rangeShard(id)));
+console.log('range:', recentUsers.map((id) => rangeShard(id)));
 ```
 
 ```text
 hash : [ 2, 0, 1, 2, 0, 1 ]
-rentang: [ 2, 2, 2, 2, 2, 2 ]
+range: [ 2, 2, 2, 2, 2, 2 ]
 ```
 
-Enam pengguna terbaru menyebar ke tiga shard dengan hash, tapi semuanya jatuh ke shard 2 dengan rentang. Karena pengguna baru terus bertambah, shard terakhir menanggung seluruh penulisan baru. Itulah hot shard: satu mesin kewalahan sementara yang lain menganggur.
+The six newest users spread across three shards with a hash, but all fall on shard 2 with ranges. Because new users keep arriving, the last shard takes all the new writes. That is a hot shard: one machine is overwhelmed while the others sit idle.
 
-## Biaya yang datang bersama
+## The costs that come along
 
-Sharding menyelesaikan satu masalah dan memunculkan beberapa lain. Query yang butuh data dari banyak shard, seperti "semua pesanan bulan ini", harus dikirim ke semua shard lalu digabung. Transaksi lintas shard sulit dan lambat. Join antar-tabel yang tersebar nggak lagi sederhana. Karena itu, data yang sering diakses bersama sebaiknya ada di shard yang sama, misalnya semua pesanan satu pengguna.
+Sharding solves one problem and brings several others. A query that needs data from many shards, like "all orders this month", has to be sent to every shard and then merged. Transactions across shards are hard and slow. Joins between tables that are spread out aren't simple anymore. Because of that, data that is often accessed together should sit on the same shard, for example all the orders of one user.
 
-## Mengubah jumlah shard
+## Changing the number of shards
 
-Dengan hash sisa bagi, mengubah jumlah shard dari 3 menjadi 4 memindahkan hampir semua data, karena hasil `id % 3` dan `id % 4` jarang sama. Teknik consistent hashing mengurangi pemindahan itu sehingga hanya sebagian kecil data yang pindah. Karena itu, banyak sistem merencanakan jumlah partisi logis yang banyak sejak awal, lalu memetakannya ke mesin fisik yang bisa ditambah.
+With a remainder hash, changing the number of shards from 3 to 4 moves almost all the data, because the results of `id % 3` and `id % 4` rarely match. The consistent hashing technique reduces that movement so that only a small share of the data moves. For that reason, many systems plan a large number of logical partitions from the start, then map them onto physical machines that can be added.
 
-## Tunda selama bisa
+## Hold off as long as you can
 
-Sharding menambah kerumitan besar pada aplikasi dan operasi. Sebelum memakainya, habiskan opsi yang lebih sederhana: indeks yang tepat, cache, replika baca, dan mesin yang lebih besar. Banyak sistem berjalan nyaman pada satu database yang dikelola dengan baik jauh lebih lama dari yang diperkirakan.
+Sharding adds a lot of complexity to the application and to operations. Before using it, use up the simpler options: the right indexes, a cache, read replicas, and a bigger machine. Many systems run comfortably on one well-managed database for much longer than expected.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent mengusulkan sharding, minta ia menyebut kunci shard, cara kerja query lintas shard, dan rencana menambah shard. Tanyakan apakah indeks, cache, dan replika sudah dicoba dan diukur lebih dulu.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent proposes sharding, ask it to name the shard key, how cross-shard queries work, and the plan for adding shards. Ask whether indexes, caches, and replicas were tried and measured first.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Sharding membagi data ke beberapa mesin berdasarkan kunci shard.
-- Hash menyebar merata, rentang memudahkan pencarian rentang tapi rawan hot shard.
-- Biayanya: query lintas shard, transaksi sulit, dan pemindahan data saat jumlah shard berubah.
-- Tunda sharding sampai cache, indeks, dan replika nggak lagi cukup.
+- Sharding splits data across several machines by a shard key.
+- A hash spreads evenly, a range makes range searches easy but is prone to hot shards.
+- The costs: cross-shard queries, hard transactions, and moving data when the number of shards changes.
+- Hold off on sharding until caches, indexes, and replicas are no longer enough.

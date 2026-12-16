@@ -1,30 +1,30 @@
 ---
-title: Kebutuhan dan Estimasi Beban
-description: Menggali kebutuhan fungsional dan non-fungsional sebelum menggambar arsitektur, lalu menghitung kasar jumlah permintaan per detik dan kebutuhan penyimpanan dari angka pengguna.
+title: "Requirements and Load Estimation"
+description: "Dig out the functional and non-functional requirements before drawing any architecture, then roughly compute requests per second and storage needs from user numbers."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kesalahan paling mahal dalam desain sistem terjadi sebelum satu kotak pun digambar: merancang untuk masalah yang salah. Dua langkah awal, menggali kebutuhan dan menghitung kasar bebannya, menentukan apakah satu server cukup atau kamu memang butuh seratus.
+The most expensive mistake in system design happens before a single box is drawn: designing for the wrong problem. Two early steps, digging out the requirements and roughly counting the load, decide whether one server is enough or whether you really need a hundred.
 
-![Ilustrasi untuk bab Kebutuhan dan Estimasi Beban](../../../assets/chapter-art/getting-started-requirements-estimation.svg)
+![Illustration for the chapter Requirements and Load Estimation](../../../assets/chapter-art/getting-started-requirements-estimation.svg)
 
-## Kebutuhan fungsional dan non-fungsional
+## Functional and non-functional requirements
 
-Kebutuhan fungsional menjawab "apa yang dilakukan sistem": pengguna bisa memendekkan tautan, membuka tautan pendek, dan melihat statistik klik. Kebutuhan non-fungsional menjawab "seberapa baik": berapa pengguna, seberapa cepat, seberapa sering boleh mati, seberapa lama data disimpan. Bagian kedua inilah yang membentuk arsitektur. Pemendek tautan untuk seratus pengguna dan untuk seratus juta pengguna punya fungsi yang sama, tapi desain yang sama sekali berbeda.
+Functional requirements answer "what does the system do": users can shorten a link, open a short link, and see click statistics. Non-functional requirements answer "how well": how many users, how fast, how often it may be down, how long data is kept. This second part is what shapes the architecture. A link shortener for a hundred users and one for a hundred million users have the same functions, but completely different designs.
 
-Sebelum merancang, tanyakan hal-hal ini dan catat jawabannya:
+Before designing, ask these questions and write down the answers:
 
-- Berapa pengguna aktif harian, dan seberapa cepat jumlahnya tumbuh?
-- Apakah beban lebih banyak membaca atau menulis?
-- Berapa lambat yang masih bisa diterima, dan berapa kali boleh gagal dalam sebulan?
-- Data mana yang nggak boleh hilang, dan mana yang boleh dibuat ulang?
+- How many daily active users are there, and how fast is that number growing?
+- Is the load mostly reads or writes?
+- How slow is still acceptable, and how many failures are allowed in a month?
+- Which data must never be lost, and which can be rebuilt?
 
-## Hitung kasar
+## Rough counting
 
-Estimasi nggak perlu presisi, cukup benar dalam orde besarnya. Tujuannya membedakan "ratusan permintaan per detik" dari "ratusan ribu". Mulai dari jumlah pengguna, kalikan dengan aksi per pengguna, bagi dengan jumlah detik dalam sehari. Satu hari punya 86.400 detik, dan membulatkannya ke 100 ribu sering cukup untuk hitungan di kepala.
+An estimate doesn't need to be precise, only right in order of magnitude. The goal is to tell "hundreds of requests per second" from "hundreds of thousands". Start from the number of users, multiply by the actions per user, and divide by the number of seconds in a day. A day has 86,400 seconds, and rounding it to 100 thousand is often enough for mental math.
 
 ```js
 const rps = 1_000_000 / 86400;
@@ -35,28 +35,28 @@ console.log(rps.toFixed(1));
 11.6
 ```
 
-Sejuta permintaan per hari ternyata cuma sekitar 12 permintaan per detik. Angka ini sering mengejutkan: sistem yang terdengar besar, kalau dihitung, kadang bisa dilayani satu server biasa.
+A million requests a day turns out to be only about 12 requests per second. That number often surprises people: a system that sounds big, once counted, can sometimes be served by one ordinary server.
 
-Beban nggak merata sepanjang hari, jadi hitung juga puncaknya. Aturan praktis: puncak sekitar dua sampai tiga kali rata-rata. Tabel berikut menghitung beban dan penyimpanan dari dua asumsi, dengan 500 byte per aksi dan faktor puncak 3. Kamu bisa mengganti angkanya dengan asumsimu sendiri.
+Load isn't even across the day, so count the peak too. A rule of thumb: the peak is about two to three times the average. The table below computes load and storage from two assumptions, with 500 bytes per action and a peak factor of 3. You can swap the numbers for your own assumptions.
 
-| Skenario | Pengguna harian | Aksi per pengguna | Rata-rata | Puncak | Penyimpanan per tahun |
+| Scenario | Daily users | Actions per user | Average | Peak | Storage per year |
 | --- | --- | --- | --- | --- | --- |
-| Pertama | 1 juta | 10 | 116 permintaan/detik | 347 permintaan/detik | 1.825 GB |
-| Kedua | 50 juta | 20 | 11.574 permintaan/detik | 34.722 permintaan/detik | 182.500 GB |
+| First | 1 million | 10 | 116 requests/second | 347 requests/second | 1,825 GB |
+| Second | 50 million | 20 | 11,574 requests/second | 34,722 requests/second | 182,500 GB |
 
-Skenario pertama masih nyaman untuk satu database yang dikelola dengan baik. Skenario kedua, dengan puncak 35 ribu permintaan per detik dan 180 terabita per tahun, jelas butuh pembagian beban dan penyimpanan terdistribusi. Angka menentukan keputusan, bukan perasaan.
+The first scenario is still comfortable for one well-managed database. The second, with a peak of 35 thousand requests per second and 180 terabytes a year, clearly needs load splitting and distributed storage. Numbers make the decision, not feelings.
 
-## Angka yang perlu diingat
+## Numbers worth remembering
 
-Beberapa angka latensi layak dihafal supaya estimasimu masuk akal: membaca dari memori sekitar 100 nanodetik, dari SSD sekitar 100 mikrodetik, perjalanan jaringan dalam satu pusat data sekitar setengah milidetik, dan antar-benua sekitar 150 milidetik. Jarak dan jaringan hampir selalu lebih mahal daripada komputasi.
+A few latency numbers are worth memorizing so your estimates make sense: reading from memory takes about 100 nanoseconds, from an SSD about 100 microseconds, a network trip inside one data center about half a millisecond, and between continents about 150 milliseconds. Distance and network almost always cost more than computation.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent mengusulkan arsitektur, tanyakan satu hal sebelum yang lain: "berapa permintaan per detik yang kamu asumsikan?" Usulan dengan banyak layanan, antrean, dan cache tanpa satu angka beban pun biasanya ditulis dari kebiasaan, bukan dari kebutuhan.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent proposes an architecture, ask one thing before anything else: "how many requests per second are you assuming?" A proposal with lots of services, queues, and caches and not a single load number was usually written out of habit, not from need.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Kebutuhan non-fungsional, seperti skala, latensi, dan ketersediaan, yang membentuk arsitektur.
-- Hitung kasar beban dari pengguna harian: aksi per hari dibagi 86.400, lalu kalikan faktor puncak.
-- Estimasi cukup benar dalam orde besar, dan sering menunjukkan bahwa satu server sudah cukup.
-- Minta angka beban dari setiap usulan arsitektur, termasuk yang datang dari AI agent.
+- Non-functional requirements, like scale, latency, and availability, are what shape the architecture.
+- Roughly count the load from daily users: actions per day divided by 86,400, then multiply by a peak factor.
+- An estimate only has to be right in order of magnitude, and it often shows that one server is enough.
+- Ask for load numbers from every architecture proposal, including the ones that come from an AI agent.

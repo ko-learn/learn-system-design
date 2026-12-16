@@ -1,21 +1,21 @@
 ---
-title: Merancang Rate Limiter
-description: Membatasi jumlah permintaan per klien dengan token bucket, menentukan di mana pembatas dipasang, dan menangani penyimpanan bersama saat ada banyak server.
+title: "Designing a Rate Limiter"
+description: "Limit the number of requests per client with a token bucket, decide where to put the limiter, and handle shared storage when there are many servers."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Tanpa pembatas, satu klien yang salah konfigurasi atau jahat bisa menghabiskan kapasitas untuk semua orang. Rate limiter menetapkan batas permintaan per klien dalam jangka waktu tertentu, dan menolak kelebihannya dengan sopan.
+Without a limiter, one misconfigured or malicious client can use up the capacity for everyone. A rate limiter sets a limit on requests per client within a period of time, and politely refuses the excess.
 
-![Ilustrasi untuk bab Merancang Rate Limiter](../../../assets/chapter-art/scaling-rate-limiter-design.svg)
+![Illustration for the chapter Designing a Rate Limiter](../../../assets/chapter-art/scaling-rate-limiter-design.svg)
 
 ## Token bucket
 
-Algoritma yang paling populer ialah token bucket. Bayangkan ember berisi token. Tiap permintaan mengambil satu token. Token diisi ulang dengan laju tetap sampai penuh. Kalau ember kosong, permintaan ditolak. Ukuran ember menentukan lonjakan yang boleh, dan laju isi ulang menentukan rata-rata jangka panjang.
+The most popular algorithm is the token bucket. Picture a bucket full of tokens. Each request takes one token. Tokens are refilled at a fixed rate until the bucket is full. If the bucket is empty, the request is refused. The size of the bucket sets the burst that is allowed, and the refill rate sets the long-term average.
 
-![Alur token bucket](../../../assets/diagrams/bucket-flow.svg)
+![The token bucket flow](../../../assets/diagrams/bucket-flow.svg)
 
 ```js
 class TokenBucket {
@@ -51,31 +51,31 @@ console.log(results);
 ]
 ```
 
-Tiga permintaan pertama di detik 0 lolos (ember berisi tiga), yang keempat ditolak. Pada detik 1 satu token terisi lagi sehingga satu permintaan lolos. Waktu dimasukkan sebagai parameter supaya contohnya deterministik, kebiasaan yang juga berguna saat mengetes.
+The first three requests at second 0 pass (the bucket holds three), and the fourth is refused. At second 1 one token is refilled, so one request passes. Time is passed in as a parameter so the example is deterministic, a habit that is also useful when testing.
 
-## Di mana memasangnya
+## Where to put it
 
-Pembatas biasanya dipasang di gerbang API atau load balancer, sebelum permintaan menyentuh aplikasi. Dengan begitu lalu lintas berlebih dibuang sedini mungkin dan murah. Pembatas tambahan di dalam aplikasi bisa melindungi sumber daya mahal, seperti endpoint pembayaran, dengan batas yang lebih ketat.
+The limiter is usually put at the API gateway or the load balancer, before requests touch the application. That way excess traffic is dropped as early as possible and cheaply. An extra limiter inside the application can protect expensive resources, like the payment endpoint, with a tighter limit.
 
-## Identitas klien
+## Client identity
 
-Pilih apa yang dibatasi: alamat IP, kunci API, atau id pengguna. Alamat IP mudah tapi bisa menghukum banyak orang di balik satu NAT. Kunci API lebih adil dan cocok untuk layanan terbuka. Untuk melindungi dari serangan, kombinasikan beberapa tingkat.
+Choose what is limited: the IP address, the API key, or the user id. An IP address is easy but can punish many people behind a single NAT. An API key is fairer and fits an open service. To protect against attacks, combine several levels.
 
-## Banyak server
+## Many servers
 
-Kalau ada sepuluh server aplikasi, ember lokal di tiap server membuat batas sebenarnya sepuluh kali lipat. Solusinya menyimpan hitungan di tempat bersama yang cepat, seperti Redis, dengan operasi atomik supaya dua server nggak saling menimpa. Ada pertukaran: akses ke penyimpanan bersama menambah latensi, jadi sebagian sistem menerima ketidakakuratan kecil demi kecepatan dengan ember lokal yang sesekali disinkronkan.
+If there are ten application servers, a local bucket on each server makes the real limit ten times higher. The fix is to keep the count in a fast shared place, like Redis, with atomic operations so two servers don't overwrite each other. There is a trade-off: access to shared storage adds latency, so some systems accept a small inaccuracy for speed, with local buckets that sync now and then.
 
-## Menjawab klien yang ditolak
+## Answering a refused client
 
-Balas dengan status 429 dan header yang memberi tahu kapan boleh mencoba lagi, misalnya `Retry-After`. Klien yang tahu kapan harus kembali nggak perlu menebak dan membanjiri ulang. Catat penolakan sebagai metrik, karena lonjakan penolakan bisa menandakan serangan atau klien yang rusak.
+Reply with status 429 and a header that says when to try again, for example `Retry-After`. A client that knows when to come back doesn't have to guess and flood again. Record refusals as a metric, because a spike in refusals can mean an attack or a broken client.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Periksa rancangan pembatas buatan agent: apakah batas berlaku lintas server, apakah ada header `Retry-After`, dan apakah waktu bisa disuntikkan untuk tes. Minta tes untuk lonjakan di awal dan isi ulang bertahap.
+<Aside type="tip" title="If an AI agent does the work">
+Check the limiter an agent builds: does the limit apply across servers, is there a `Retry-After` header, and can time be injected for tests. Ask for tests of a burst at the start and a gradual refill.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Token bucket mengizinkan lonjakan sebesar ember dan membatasi rata-rata lewat laju isi ulang.
-- Pasang pembatas sedini mungkin, di gerbang, dengan batas lebih ketat untuk endpoint mahal.
-- Dengan banyak server, simpan hitungan di penyimpanan bersama atau terima ketidakakuratan kecil.
-- Jawab dengan 429 dan `Retry-After`, lalu pantau penolakan.
+- A token bucket allows a burst the size of the bucket and limits the average through the refill rate.
+- Put the limiter as early as possible, at the gateway, with a tighter limit for expensive endpoints.
+- With many servers, keep the count in shared storage or accept a small inaccuracy.
+- Answer with 429 and `Retry-After`, then monitor the refusals.

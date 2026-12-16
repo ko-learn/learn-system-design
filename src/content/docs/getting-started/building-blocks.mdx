@@ -1,50 +1,50 @@
 ---
-title: Blok Bangunan Sistem Web
-description: Mengenal komponen standar arsitektur web (DNS, CDN, load balancer, server aplikasi, cache, database, antrean) dan menelusuri latensi sebuah permintaan yang melewati lapisan-lapisan itu.
+title: "Building Blocks of a Web System"
+description: "Get to know the standard parts of a web architecture (DNS, CDN, load balancer, application server, cache, database, queue) and trace the latency of a request passing through those layers."
 sidebar:
   order: 2
 ---
 
-Hampir semua sistem web disusun dari beberapa blok yang itu-itu juga. Desain yang baik bukan soal menemukan blok baru, tapi soal memilih blok mana yang perlu dan menyusunnya sesuai beban.
+Almost every web system is put together from the same few blocks. Good design isn't about finding new blocks, it is about choosing which blocks are needed and arranging them to fit the load.
 
-![Ilustrasi untuk bab Blok Bangunan Sistem Web](../../../assets/chapter-art/getting-started-building-blocks.svg)
+![Illustration for the chapter Building Blocks of a Web System](../../../assets/chapter-art/getting-started-building-blocks.svg)
 
-## Blok-blok utamanya
+## The main blocks
 
-Perjalanan permintaan biasanya begini. DNS menerjemahkan nama situs menjadi alamat. CDN (content delivery network) melayani berkas statis dari server yang dekat dengan pengguna. Load balancer membagi permintaan dinamis ke beberapa server aplikasi. Server aplikasi menjalankan logika. Cache menyimpan hasil yang sering diminta di memori. Database menyimpan data yang tahan lama. Antrean menampung pekerjaan yang boleh diselesaikan belakangan, dan penyimpanan objek menyimpan berkas besar seperti gambar.
+A request usually travels like this. DNS turns the site name into an address. A CDN (content delivery network) serves static files from a server close to the user. A load balancer spreads dynamic requests across several application servers. The application server runs the logic. A cache keeps frequently requested results in memory. A database stores durable data. A queue holds work that can be finished later, and object storage keeps big files like images.
 
-![Alur permintaan dari pengguna sampai database](../../../assets/diagrams/request-path.svg)
+![The path of a request from the user to the database](../../../assets/diagrams/request-path.svg)
 
-Nggak semua sistem butuh semuanya. Situs kecil bisa berjalan dengan satu server dan satu database. Setiap blok yang kamu tambah ialah satu hal lagi yang bisa rusak, perlu dipantau, dan perlu dipelajari tim. Tambahkan blok saat angka beban memintanya.
+Not every system needs all of them. A small site can run on one server and one database. Every block you add is one more thing that can break, needs monitoring, and has to be learned by the team. Add a block when the load numbers ask for it.
 
-## Stateless dan stateful
+## Stateless and stateful
 
-Pembagi paling penting antar-blok ialah apakah ia menyimpan keadaan. Server aplikasi sebaiknya stateless: nggak menyimpan apa pun milik pengguna di memorinya sendiri, jadi permintaan berikutnya boleh dilayani server mana saja. Keadaan, seperti sesi dan data pengguna, tinggal di blok yang memang dirancang menyimpannya: database dan cache. Server yang stateless mudah digandakan, diganti, dan dimulai ulang tanpa merusak siapa pun.
+The most important divide between blocks is whether they keep state. Application servers should be stateless: they keep nothing belonging to a user in their own memory, so the next request can be served by any server. State, like sessions and user data, lives in blocks designed to hold it: the database and the cache. A stateless server is easy to duplicate, replace, and restart without hurting anyone.
 
-## Menelusuri latensi
+## Tracing latency
 
-Setiap blok menambah waktu. Tabel berikut menjumlahkan latensi perjalanan sebuah permintaan, dengan dan tanpa cache. Angkanya fiktif tapi proporsinya realistis.
+Every block adds time. The table below adds up the latency of a request's journey, with and without a cache. The numbers are made up but the proportions are realistic.
 
-| Langkah | Waktu | Cache hit | Cache miss |
+| Step | Time | Cache hit | Cache miss |
 | --- | --- | --- | --- |
-| DNS | 20 ms | ya | ya |
-| Load balancer | 1 ms | ya | ya |
-| Server aplikasi | 5 ms | ya | ya |
-| Cek cache | 1 ms | ya | ya |
-| Database | 30 ms | nggak | ya |
+| DNS | 20 ms | yes | yes |
+| Load balancer | 1 ms | yes | yes |
+| Application server | 5 ms | yes | yes |
+| Cache check | 1 ms | yes | yes |
+| Database | 30 ms | no | yes |
 | Total | | 27 ms | 57 ms |
 
-Cache menghemat seluruh perjalanan ke database, yaitu separuh lebih dari total waktu. Lihat juga bahwa DNS memakan lebih banyak waktu daripada logika aplikasi. Itu sebabnya klien memakai ulang koneksi dan menyimpan hasil DNS.
+The cache saves the whole trip to the database, which is more than half of the total time. Notice too that DNS takes more time than the application logic. That is why clients reuse connections and keep DNS results.
 
-## Bagaimana blok saling mengisi
+## How blocks fill in for each other
 
-Pasangan blok yang sering muncul bersama: load balancer dengan beberapa server stateless supaya kapasitas bisa ditambah dan satu server mati nggak menjatuhkan layanan. Cache di depan database supaya data populer nggak menekan penyimpanan. Antrean di antara web dan pekerjaan berat, seperti mengirim email atau membuat laporan, supaya pengguna nggak menunggu proses yang lama. Bab-bab berikutnya membahas tiap pasangan itu dengan simulasi.
+Pairs of blocks that often appear together: a load balancer with several stateless servers so capacity can be added and one dead server doesn't take the service down. A cache in front of the database so popular data doesn't press on the storage. A queue between the web layer and heavy work, like sending email or building reports, so users don't wait for a long process. The next chapters cover each of those pairs with a simulation.
 
-Satu kebiasaan baik saat menggambar arsitektur: untuk setiap kotak, tulis jawaban dua pertanyaan. Apa yang terjadi kalau kotak ini mati? Dan apa yang terjadi kalau bebannya sepuluh kali lipat? Kalau jawabannya "semuanya berhenti" untuk kotak yang cuma ada satu, kamu menemukan titik kegagalan tunggal.
+One good habit when drawing an architecture: for every box, write down the answers to two questions. What happens if this box dies? And what happens if the load is ten times higher? If the answer is "everything stops" for a box that exists only once, you have found a single point of failure.
 
-## Ringkasan
+## Summary
 
-- Blok umum: DNS, CDN, load balancer, server aplikasi, cache, database, antrean, dan penyimpanan objek.
-- Tambahkan blok hanya saat angka beban memintanya, karena tiap blok menambah risiko dan biaya perawatan.
-- Server aplikasi sebaiknya stateless. Keadaan tinggal di database dan cache.
-- Setiap blok menambah latensi, dan cache menghemat perjalanan ke database yang paling mahal.
+- Common blocks: DNS, CDN, load balancer, application server, cache, database, queue, and object storage.
+- Add a block only when the load numbers ask for it, because each block adds risk and upkeep cost.
+- Application servers should be stateless. State lives in the database and the cache.
+- Every block adds latency, and a cache saves the most expensive trip, to the database.

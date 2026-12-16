@@ -1,39 +1,39 @@
 ---
-title: Antrean Pesan
-description: Memisahkan produsen dan konsumen dengan antrean, memahami pengiriman at-least-once, dead-letter queue, dan kenapa pekerjaan di belakang antrean harus aman diulang.
+title: "Message Queues"
+description: "Separate producers from consumers with a queue, understand at-least-once delivery, dead-letter queues, and why work behind a queue must be safe to repeat."
 sidebar:
   order: 1
 ---
 
-Nggak semua pekerjaan harus selesai sebelum pengguna mendapat jawaban. Mengirim email konfirmasi, membuat thumbnail, atau menghitung laporan bisa dikerjakan belakangan. Antrean memisahkan pihak yang meminta pekerjaan dari pihak yang mengerjakannya.
+Not all work has to finish before the user gets an answer. Sending a confirmation email, making a thumbnail, or computing a report can be done later. A queue separates whoever asks for the work from whoever does it.
 
-![Ilustrasi untuk bab Antrean Pesan](../../../assets/chapter-art/async-queues.svg)
+![Illustration for the chapter Message Queues](../../../assets/chapter-art/async-queues.svg)
 
-## Kenapa antrean
+## Why a queue
 
-Tanpa antrean, server web mengerjakan semuanya sendiri: pengguna menunggu sampai email terkirim, dan kalau layanan email lambat, seluruh permintaan ikut lambat. Dengan antrean, server cuma menaruh pesan "kirim email ke Ani" dan langsung menjawab. Pekerja terpisah mengambil pesan dan mengerjakannya sesuai kemampuannya. Keuntungannya ada tiga: pengguna dapat jawaban cepat, lonjakan beban diserap antrean alih-alih menjatuhkan sistem, dan produsen serta konsumen bisa diskalakan sendiri-sendiri.
+Without a queue, the web server does everything itself: the user waits until the email is sent, and if the email service is slow, the whole request is slow. With a queue, the server just puts a "send email to Ani" message in it and answers right away. A separate worker takes the message and does it at its own pace. There are three benefits: the user gets a fast answer, load spikes are absorbed by the queue instead of knocking the system over, and producers and consumers can be scaled on their own.
 
-![Aliran pesan lewat antrean](../../../assets/diagrams/queue-flow.svg)
+![The flow of messages through a queue](../../../assets/diagrams/queue-flow.svg)
 
-Harganya: pekerjaan selesai belakangan, jadi urutan dan keberhasilan nggak langsung kelihatan. Kamu butuh cara memantau antrean dan menangani kegagalan.
+The price: the work finishes later, so order and success aren't visible right away. You need a way to monitor the queue and handle failures.
 
-## Pengiriman at-least-once
+## At-least-once delivery
 
-Kebanyakan antrean menjamin pesan terkirim setidaknya sekali (at-least-once). Pekerja mengambil pesan, mengerjakannya, lalu mengonfirmasi (ack). Kalau pekerja mati sebelum ack, antrean menganggap pesan itu belum selesai dan mengirimnya lagi. Jaminan ini aman dari kehilangan, tapi berarti sebuah pesan bisa diproses lebih dari sekali.
+Most queues guarantee that a message is delivered at least once. A worker takes a message, does the work, then confirms (ack). If the worker dies before the ack, the queue treats the message as not done and sends it again. This guarantee is safe from loss, but it means a message can be processed more than once.
 
-Tabel berikut memperlihatkan tiga pesan, dengan pesan nomor 2 yang selalu gagal. Setelah tiga kegagalan, pesan dipindahkan ke dead-letter queue, yaitu tempat menyimpan pesan bermasalah untuk diperiksa manusia.
+The table below shows three messages, with message 2 always failing. After three failures, the message is moved to a dead-letter queue, a place that keeps problem messages for a human to inspect.
 
-| Pesan | Percobaan | Hasil |
+| Message | Attempts | Result |
 | --- | --- | --- |
-| 1 | 1 | selesai |
-| 2 | 3, selalu gagal | dipindah ke dead-letter queue |
-| 3 | 1 | selesai |
+| 1 | 1 | done |
+| 2 | 3, always fails | moved to the dead-letter queue |
+| 3 | 1 | done |
 
-Pesan nomor 2 selalu gagal. Tanpa batas percobaan dan dead-letter queue, ia akan berputar selamanya dan menghabiskan kapasitas pekerja. Pesan semacam itu disebut poison message.
+Message 2 always fails. Without a limit on attempts and a dead-letter queue, it would go around forever and eat up the workers' capacity. A message like that is called a poison message.
 
-## Pekerjaan harus idempoten
+## Work must be idempotent
 
-Karena pesan bisa datang lebih dari sekali, pekerjaan di belakang antrean harus aman diulang. Cara sederhananya: simpan id pesan yang sudah diproses, dan lewati yang sudah ada.
+Because a message can arrive more than once, the work behind a queue must be safe to repeat. The simple way: keep the ids of messages already handled, and skip the ones you have seen.
 
 ```js
 const processed = new Set();
@@ -41,7 +41,7 @@ const sent = [];
 
 function handle(message) {
   if (processed.has(message.id)) return;
-  sent.push(`email ke ${message.to}`);
+  sent.push(`email to ${message.to}`);
   processed.add(message.id);
 }
 
@@ -52,18 +52,18 @@ console.log(sent);
 ```
 
 ```text
-[ 'email ke ani', 'email ke budi' ]
+[ 'email to ani', 'email to budi' ]
 ```
 
-Pesan `m1` datang dua kali, tapi Ani cuma menerima satu email. Tanpa pemeriksaan itu, pengiriman ganda hanya soal waktu.
+The message `m1` arrives twice, but Ani only gets one email. Without that check, a double send is only a matter of time.
 
-## Urutan dan pemantauan
+## Order and monitoring
 
-Jangan mengandalkan urutan kecuali antreanmu menjaminnya, dan biasanya jaminan itu hanya berlaku per kunci atau per partisi. Pantau tiga hal: kedalaman antrean, umur pesan tertua, dan jumlah isi dead-letter. Antrean yang terus bertambah panjang berarti pekerja kalah cepat dari produsen.
+Don't count on order unless your queue guarantees it, and usually that guarantee only holds per key or per partition. Watch three things: the queue depth, the age of the oldest message, and the number of items in the dead-letter queue. A queue that keeps getting longer means the workers are losing the race to the producers.
 
-## Ringkasan
+## Summary
 
-- Antrean memisahkan produsen dari konsumen, menyerap lonjakan, dan membuat jawaban ke pengguna cepat.
-- Pengiriman at-least-once berarti pesan bisa diproses lebih dari sekali, jadi pekerjaan harus idempoten.
-- Batasi jumlah percobaan dan pindahkan pesan bermasalah ke dead-letter queue.
-- Pantau kedalaman antrean, umur pesan tertua, dan isi dead-letter.
+- A queue separates producers from consumers, absorbs spikes, and makes answers to users fast.
+- At-least-once delivery means a message can be processed more than once, so the work must be idempotent.
+- Limit the number of attempts and move problem messages to a dead-letter queue.
+- Watch the queue depth, the age of the oldest message, and the dead-letter contents.

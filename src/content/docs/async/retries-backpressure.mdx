@@ -1,21 +1,21 @@
 ---
-title: Backpressure dan Load Shedding
-description: Menahan sistem agar nggak tumbang saat produsen lebih cepat dari konsumen, dengan antrean berbatas, backpressure, dan membuang beban dengan sengaja.
+title: "Backpressure and Load Shedding"
+description: "Keep a system from collapsing when producers are faster than consumers, with bounded queues, backpressure, and deliberately dropping load."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Antrean menyerap lonjakan, tapi nggak ajaib. Kalau permintaan terus datang lebih cepat daripada yang bisa dikerjakan, antrean terus memanjang sampai memori habis atau pengguna menunggu begitu lama sampai jawabannya nggak berguna lagi. Sistem yang sehat tahu kapan harus berkata "cukup".
+A queue absorbs spikes, but it isn't magic. If requests keep arriving faster than they can be handled, the queue keeps growing until memory runs out or users wait so long that the answer is useless. A healthy system knows when to say "enough".
 
-![Ilustrasi untuk bab Backpressure dan Load Shedding](../../../assets/chapter-art/async-retries-backpressure.svg)
+![Illustration for the chapter Backpressure and Load Shedding](../../../assets/chapter-art/async-retries-backpressure.svg)
 
-## Antrean tanpa batas ialah bom waktu
+## An unbounded queue is a time bomb
 
-Tabel berikut memodelkan produsen yang mengirim lima pekerjaan per detik dan konsumen yang hanya sanggup tiga. Selisihnya menumpuk.
+The table below models a producer sending five jobs per second and a consumer that can only handle three. The difference piles up.
 
-| Detik | Masuk | Diproses | Kedalaman antrean |
+| Second | In | Processed | Queue depth |
 | --- | --- | --- | --- |
 | 1 | 5 | 3 | 2 |
 | 2 | 5 | 3 | 4 |
@@ -23,35 +23,35 @@ Tabel berikut memodelkan produsen yang mengirim lima pekerjaan per detik dan kon
 | 4 | 5 | 3 | 8 |
 | 5 | 5 | 3 | 10 |
 
-Pekerjaan terakhir menunggu sekitar 3 detik.
+The last job waits about 3 seconds.
 
-Setelah lima detik, ada sepuluh pekerjaan menunggu dan pekerjaan terakhir menunggu tiga detik. Kalau berlangsung berjam-jam, antrean membengkak dan waktu tunggu merambat tanpa batas. Sistemnya "masih hidup" tapi sebenarnya gagal: semua jawaban datang terlambat.
+After five seconds, ten jobs are waiting and the last one waits three seconds. If this goes on for hours, the queue balloons and the wait time creeps up without limit. The system is "still alive" but really failing: every answer arrives late.
 
-## Batasi antrean dan tolak yang berlebih
+## Limit the queue and refuse the excess
 
-Solusi pertama: beri antrean ukuran maksimum. Saat penuh, tolak pekerjaan baru dengan jelas, misalnya dengan balasan 503 atau 429. Menolak sebagian lebih baik daripada menerima semuanya lalu menjawab semuanya terlambat. Pembuangan beban dengan sengaja ini disebut load shedding.
+The first fix: give the queue a maximum size. When it is full, refuse new work clearly, for example with a 503 or 429 reply. Refusing some work is better than accepting all of it and answering all of it late. Dropping load on purpose like this is called load shedding.
 
-Dengan batas antrean empat, dari sepuluh pekerjaan yang datang, empat diterima dan enam ditolak.
+With a queue limit of four, out of ten jobs that arrive, four are accepted and six are refused.
 
-Pekerjaan yang diterima akan selesai dengan waktu tunggu yang terbatas. Pekerjaan yang ditolak diberi tahu sekarang, jadi klien bisa mencoba lagi nanti atau memberi pesan ke pengguna.
+The accepted work finishes with a bounded wait. The refused work is told right now, so the client can try again later or tell the user.
 
-## Backpressure: menekan balik ke produsen
+## Backpressure: pushing back on the producer
 
-Menolak ialah cara kasar. Cara yang lebih halus ialah backpressure, yaitu konsumen memberi sinyal ke produsen supaya memperlambat diri. Contoh akrab: aliran data (stream) di Node.js. Saat penerima belum siap, `write()` mengembalikan `false`, dan penulis yang baik berhenti sampai ada sinyal `drain`. Di antrean pesan, setara dengan membatasi jumlah pesan yang diambil sekaligus oleh pekerja, dan di API setara dengan membalas 429 beserta `Retry-After`.
+Refusing is the blunt way. The gentler way is backpressure, where the consumer signals the producer to slow down. A familiar example: streams in Node.js. When the receiver isn't ready, `write()` returns `false`, and a well-behaved writer stops until it gets the `drain` signal. In a message queue, the equivalent is limiting how many messages a worker takes at once, and in an API it is replying with 429 and `Retry-After`.
 
-Intinya, tekanan harus mengalir mundur sepanjang rantai. Kalau hanya satu lapisan yang membatasi, lapisan di depannya tetap menumpuk pekerjaan.
+The point is that pressure must flow backward along the whole chain. If only one layer sets a limit, the layer in front of it still piles up work.
 
-## Prioritaskan yang penting
+## Prioritize what matters
 
-Saat harus membuang, jangan membuang acak. Tetapkan mana yang tetap dilayani: pembayaran lebih penting daripada statistik, pengguna berbayar lebih penting daripada anonim, pembacaan sering lebih murah ditolak daripada penulisan. Pisahkan antrean untuk kelas yang berbeda supaya lonjakan di satu kelas nggak mencekik kelas lain.
+When you have to drop work, don't drop at random. Decide what keeps being served: payments matter more than statistics, paying users matter more than anonymous ones, and reads are cheaper to refuse than writes. Separate queues for different classes so a spike in one class doesn't choke the others.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent merancang antrean atau pekerja, periksa tiga angka di desainnya: ukuran maksimum antrean, batas waktu tunggu, dan apa yang terjadi saat antrean penuh. Kalau salah satu nggak ada, minta ia menambahkannya sebelum kode dianggap selesai.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent designs a queue or workers, check three numbers in the design: the maximum queue size, the wait timeout, and what happens when the queue is full. If any of them is missing, ask it to add them before the code counts as done.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Antrean tanpa batas menumpuk saat produsen lebih cepat dari konsumen, dan jawaban datang makin terlambat.
-- Batasi antrean dan tolak pekerjaan berlebih dengan jelas (load shedding).
-- Backpressure membuat konsumen menekan balik ke produsen, dan tekanan harus mengalir sepanjang rantai.
-- Tentukan prioritas dan pisahkan antrean per kelas supaya yang penting tetap dilayani.
+- An unbounded queue piles up when producers are faster than consumers, and answers arrive later and later.
+- Limit the queue and refuse excess work clearly (load shedding).
+- Backpressure makes the consumer push back on the producer, and the pressure must flow along the whole chain.
+- Set priorities and separate queues per class so the important work keeps being served.

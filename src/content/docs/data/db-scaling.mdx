@@ -1,45 +1,45 @@
 ---
-title: Menskalakan Database
-description: Menaikkan kapasitas database lewat indeks, read replica, dan sharding, serta melihat kenapa memilih kunci shard dan cara membaginya menentukan seberapa mahal penambahan server nanti.
+title: "Scaling the Database"
+description: "Raise database capacity through indexes, read replicas, and sharding, and see why the shard key and the way you split the data decide how costly adding servers will be later."
 sidebar:
   order: 1
 ---
 
-Database biasanya bagian pertama yang kewalahan, karena server aplikasi mudah digandakan tapi data nggak. Skala database bertahap: mulai dari yang paling murah, dan naik hanya saat angka beban memaksa.
+The database is usually the first part to get overwhelmed, because application servers are easy to duplicate but data isn't. Scaling a database happens in steps: start with the cheapest, and move up only when the load numbers force you to.
 
-![Ilustrasi untuk bab Menskalakan Database](../../../assets/chapter-art/data-db-scaling.svg)
+![Illustration for the chapter Scaling the Database](../../../assets/chapter-art/data-db-scaling.svg)
 
-## Urutan yang masuk akal
+## A sensible order
 
-Tangga pertama ialah indeks dan query yang sehat. Sebelum menambah server, periksa apakah query lambat karena tabel dibaca seluruhnya. Satu indeks yang tepat bisa mempercepat seribu kali lipat tanpa menambah mesin. Tangga kedua ialah server yang lebih besar (scale up), yang sederhana dan sering cukup sampai beban cukup tinggi. Tangga ketiga ialah read replica: salinan database yang hanya melayani pembacaan, sehingga beban baca dibagi. Tangga terakhir, sharding, membagi data itu sendiri ke beberapa database. Ini yang paling rumit, jadi simpan untuk belakangan.
+The first rung is indexes and healthy queries. Before adding servers, check whether a query is slow because the whole table is being read. One right index can speed things up a thousand times with no extra machine. The second rung is a bigger server (scale up), which is simple and often enough until the load gets quite high. The third rung is read replicas: copies of the database that only serve reads, so the read load is shared. The last rung, sharding, splits the data itself across several databases. It is the most complicated, so save it for later.
 
-Kebanyakan sistem membaca jauh lebih banyak daripada menulis. Pembagian 90 persen baca berbanding 10 persen tulis ialah hal biasa. Itu sebabnya replica dan cache sangat efektif: mereka menyerap pembacaan, sementara penulisan tetap ke satu database utama.
+Most systems read far more than they write. A split of 90 percent reads to 10 percent writes is normal. That is why replicas and caches are so effective: they absorb the reads, while writes still go to one main database.
 
-## Sharding: membagi data
+## Sharding: splitting the data
 
-Saat satu database nggak muat atau nggak sanggup menulis cukup cepat, data dibagi ke beberapa shard. Kunci shard menentukan data mana masuk ke shard mana. Cara termudah: hitung hash dari kunci lalu ambil sisa bagi dengan jumlah shard.
+When one database doesn't fit or can't write fast enough, the data is split across several shards. The shard key decides which data goes to which shard. The easiest way: compute a hash of the key and take the remainder after dividing by the number of shards.
 
-Untuk 3.000 pengguna contoh, hasilnya 1.018 di shard pertama, 1.005 di shard kedua, dan 977 di shard ketiga.
+For the 3,000 example users, the result is 1,018 on the first shard, 1,005 on the second, and 977 on the third.
 
-Hasil hash menyebar hampir rata: sekitar seribu pengguna di tiap shard, selisih terbesarnya kurang dari tiga persen. Itu bagus. Tapi lihat apa yang terjadi saat kamu menambah satu shard.
+The hash spreads the data almost evenly: about a thousand users on each shard, with the biggest gap under three percent. That is good. But look at what happens when you add a shard.
 
-## Mahalnya menambah shard
+## The cost of adding a shard
 
-Dengan sisa bagi, menambah shard dari tiga ke empat mengubah rumusnya, dan kebanyakan kunci pindah ke shard lain. Memindahkan data itu mahal dan berisiko.
+With the remainder method, going from three shards to four changes the formula, and most keys move to another shard. Moving data is expensive and risky.
 
-Dari 3.000 kunci contoh, 75 persen pindah shard saat jumlah shard naik dari tiga ke empat.
+Out of the 3,000 example keys, 75 percent change shard when the number of shards goes from three to four.
 
-Tiga perempat data harus dipindahkan hanya untuk menambah satu server. Consistent hashing mengatasinya: kunci dan shard sama-sama ditempatkan di sebuah lingkaran, dan tiap kunci dimiliki shard terdekat searah jarum jam. Menambah shard baru hanya mengambil sebagian kecil kunci dari tetangganya, sekitar satu per jumlah shard baru, bukan tiga perempat.
+Three quarters of the data has to be moved just to add one server. Consistent hashing solves this: keys and shards are both placed on a circle, and each key belongs to the nearest shard clockwise. Adding a new shard only takes a small share of keys from its neighbor, about one over the new number of shards, not three quarters.
 
-## Harga yang dibayar sharding
+## What sharding costs you
 
-Sharding menghilangkan kemudahan yang selama ini kamu anggap biasa. Query yang menggabungkan data dari dua shard (join) jadi sulit atau mustahil. Transaksi yang melintasi shard butuh koordinasi yang rumit. Kunci yang buruk menciptakan shard panas: kalau seorang pengguna sangat aktif dan semua datanya di satu shard, shard itu kewalahan sementara yang lain menganggur. Pilih kunci yang menyebarkan beban merata, dan yang membuat query paling umum cukup menyentuh satu shard.
+Sharding takes away conveniences you used to take for granted. A query that combines data from two shards (a join) becomes hard or impossible. A transaction that crosses shards needs complicated coordination. A bad key creates a hot shard: if one user is very active and all their data sits on one shard, that shard is overwhelmed while the others sit idle. Choose a key that spreads the load evenly, and that lets the most common queries touch just one shard.
 
-Karena itu, jangan membagi lebih awal dari kebutuhan. Banyak sistem besar berjalan di satu database yang dikelola dengan baik plus replica dan cache.
+So don't split earlier than you need to. Many large systems run on one well-managed database plus replicas and a cache.
 
-## Ringkasan
+## Summary
 
-- Naik bertahap: indeks dan query sehat, server lebih besar, read replica, baru sharding.
-- Replica dan cache menyerap beban baca, yang biasanya jauh lebih besar dari beban tulis.
-- Sharding dengan sisa bagi memindahkan kebanyakan kunci saat menambah shard. Consistent hashing meminimalkannya.
-- Sharding mempersulit join dan transaksi lintas shard, jadi lakukan hanya saat nggak ada pilihan lain.
+- Climb in steps: indexes and healthy queries, a bigger server, read replicas, and only then sharding.
+- Replicas and caches absorb the read load, which is usually far bigger than the write load.
+- Sharding with the remainder method moves most keys when a shard is added. Consistent hashing minimizes that.
+- Sharding makes joins and cross-shard transactions harder, so do it only when there is no other choice.

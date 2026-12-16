@@ -1,29 +1,29 @@
 ---
-title: Merancang Pemendek URL
-description: Menerapkan seluruh alur desain pada soal klasik pemendek URL, dari estimasi beban dan penyandian base62 sampai cache untuk jalur baca yang dominan, dengan prototipe kecil yang bisa dijalankan.
+title: "Designing a URL Shortener"
+description: "Apply the whole design flow to the classic URL shortener problem, from load estimation and base62 encoding to a cache for the dominant read path, with a small prototype you can run."
 sidebar:
   order: 1
 ---
 
-Pemendek URL cocok jadi latihan karena fungsinya sederhana tapi desainnya menyentuh hampir semua topik yang sudah kamu pelajari. Kita jalani urutannya: kebutuhan, angka, desain, lalu prototipe.
+A URL shortener makes a good exercise because its function is simple but its design touches almost every topic you have learned. We walk through the order: requirements, numbers, design, then a prototype.
 
-![Ilustrasi untuk bab Merancang Pemendek URL](../../../assets/chapter-art/practice-url-shortener.svg)
+![Illustration for the chapter Designing a URL Shortener](../../../assets/chapter-art/practice-url-shortener.svg)
 
-## Kebutuhan dan angka
+## Requirements and numbers
 
-Fungsinya dua: membuat tautan pendek dari tautan panjang, dan mengarahkan pengunjung ke tautan asal. Kebutuhan non-fungsionalnya: tautan pendek harus pendek, nggak boleh bentrok, dan pengalihan harus cepat. Mari kita asumsikan seratus juta tautan baru per bulan dan seratus kali lebih banyak klik daripada pembuatan.
+There are two functions: make a short link from a long link, and send visitors to the original link. The non-functional requirements: the short link must be short, must not collide, and the redirect must be fast. Let's assume a hundred million new links a month and a hundred times more clicks than creations.
 
-| Ukuran | Nilai |
+| Measure | Value |
 | --- | --- |
-| Tulis per detik | 39 |
-| Baca per detik | 3.858 |
-| Tautan dalam 5 tahun | 6.000.000.000 |
+| Writes per second | 39 |
+| Reads per second | 3,858 |
+| Links in 5 years | 6,000,000,000 |
 
-Beban tulis cuma sekitar 39 per detik, kecil. Beban baca hampir 4.000 per detik, dan puncaknya bisa beberapa kali lipat. Sistem ini jelas didominasi pembacaan, yang artinya cache akan menjadi bintangnya. Enam miliar tautan dalam lima tahun juga menentukan panjang kode: berapa karakter yang kita butuhkan?
+The write load is only about 39 per second, which is small. The read load is almost 4,000 per second, and the peak can be several times that. This system is clearly dominated by reads, which means the cache will be the star. Six billion links over five years also decides the length of the code: how many characters do we need?
 
-## Penyandian base62
+## Base62 encoding
 
-Kode pendek biasanya memakai huruf besar, huruf kecil, dan angka, total 62 karakter. Dengan tujuh karakter, jumlah kombinasinya 62 pangkat tujuh, sekitar 3,5 triliun, lebih dari cukup untuk enam miliar tautan. Cara menghasilkan kodenya: beri tiap tautan nomor urut, lalu ubah nomor itu ke basis 62.
+A short code usually uses capital letters, lowercase letters, and digits, 62 characters in total. With seven characters, the number of combinations is 62 to the power of 7, about 3.5 trillion, more than enough for six billion links. The way to produce the code: give every link a sequence number, then convert that number to base 62.
 
 ```js
 const alphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -53,19 +53,19 @@ console.log(62 ** 7 > 6_000_000_000);
 true
 ```
 
-Enam miliar muat di enam karakter, dan tujuh karakter memberi ruang jauh lebih longgar. Pendekatan nomor urut menjamin nggak ada bentrokan, tapi punya dua catatan: kodenya bisa ditebak berurutan, dan pencacahnya jadi titik kegagalan tunggal. Alternatifnya hash dari URL, yang nggak berurutan tapi perlu menangani bentrokan.
+Six billion fits in six characters, and seven characters give much more room. The sequence number approach guarantees no collisions, but it has two notes: the codes can be guessed in order, and the counter becomes a single point of failure. The alternative is a hash of the URL, which isn't sequential but has to handle collisions.
 
-## Prototipe dengan cache
+## A prototype with a cache
 
-Jalur baca dilayani cache dulu, baru database. Prototipenya sederhana: satu peta sebagai database dan satu peta lagi sebagai cache di depannya.
+The read path is served by the cache first, then the database. The prototype is simple: one map as the database and another map as the cache in front of it.
 
-Alurnya: saat ada klik, sistem memeriksa cache lebih dulu. Kalau kosong, ia membaca database sekali dan menyimpan hasilnya di cache. Untuk seratus satu klik pada kode yang sama, database hanya disentuh satu kali.
+The flow: on a click, the system checks the cache first. If it is empty, it reads the database once and stores the result in the cache. For a hundred and one clicks on the same code, the database is touched only once.
 
-Seratus satu klik hanya satu kali menyentuh database. Itu inti desain: sistem yang dominan baca dilayani cache, dan database cuma bertugas menyimpan. Untuk pengalihan, pilih status 301 kalau tautannya permanen, atau 302 kalau kamu ingin menghitung setiap klik, karena browser menyimpan 301 dan nggak akan menghubungimu lagi.
+A hundred and one clicks touch the database only once. That is the core of the design: a read-heavy system is served by the cache, and the database only has to store. For the redirect, choose status 301 if the link is permanent, or 302 if you want to count every click, because browsers keep a 301 and won't contact you again.
 
-## Ringkasan
+## Summary
 
-- Mulai dari kebutuhan dan angka: di sini beban baca jauh melebihi tulis, jadi cache ialah kuncinya.
-- Penyandian base62 dari nomor urut menghasilkan kode pendek tanpa bentrokan, dan tujuh karakter cukup untuk miliaran.
-- Pencacah berurutan mudah ditebak dan jadi titik kegagalan tunggal. Hash menghindarinya tapi perlu menangani bentrokan.
-- Cache di jalur baca mengurangi pembacaan database jadi sebagian kecil.
+- Start from the requirements and numbers: here reads far exceed writes, so the cache is the key.
+- Base62 encoding of a sequence number gives short codes with no collisions, and seven characters are enough for billions.
+- A sequential counter is easy to guess and is a single point of failure. A hash avoids that but has to handle collisions.
+- A cache on the read path cuts database reads to a small fraction.
