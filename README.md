@@ -24,11 +24,11 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 | Folder | Topics |
 |---|---|
 | `getting-started/` | Kebutuhan dan Estimasi Beban, Blok Bangunan Sistem Web |
-| `scaling/` | Load Balancing, Caching |
-| `data/` | Menskalakan Database, Konsistensi Data |
-| `async/` | Antrean Pesan, Backpressure dan Load Shedding |
+| `scaling/` | Load Balancing, Caching, Merancang Rate Limiter |
+| `data/` | Menskalakan Database, Konsistensi Data, Sharding dan Partisi Data |
+| `async/` | Antrean Pesan, Backpressure dan Load Shedding, Arsitektur Berbasis Peristiwa |
 | `reliability/` | Timeout dan Circuit Breaker, Mode Kegagalan dan Ketersediaan |
-| `practice/` | Merancang Pemendek URL, Memilih Trade-off dengan Sadar |
+| `practice/` | Merancang Pemendek URL, Memilih Trade-off dengan Sadar, Latihan Estimasi Kapasitas |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

@@ -19,9 +19,9 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>12</strong><span>bab pendek</span></div>
+	<div><strong>16</strong><span>bab pendek</span></div>
 	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>4</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>8</strong><span>blok kode untuk dicoba</span></div>
 </div>
 
 ## Isi materi
@@ -50,15 +50,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="scaling" data-total="2">
+<section class="chap" data-section="scaling" data-total="3">
 <img class="chap__art" src="sections/scaling.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Skala
 
 <p class="chap__desc">Load balancing dan caching untuk menahan lonjakan.</p>
-<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Skala">
 <form method="dialog" class="chap__dialog-head"><strong>Skala</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -66,21 +66,22 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="scaling/load-balancing/" title="Membagi permintaan ke beberapa server dengan round robin, least connections, dan hashing, memakai health check, dan melihat kenapa strategi sederhana bisa timpang saat durasi permintaan berbeda.">Load Balancing</a><small>4 mnt</small></li>
 <li><a href="scaling/caching/" title="Mempercepat pembacaan dengan cache-aside, mengelola TTL dan eviksi LRU, menjaga data tetap segar, dan menghindari cache stampede saat satu kunci populer kedaluwarsa.">Caching</a><small>4 mnt</small></li>
+<li><a href="scaling/rate-limiter-design/" title="Membatasi jumlah permintaan per klien dengan token bucket, menentukan di mana pembatas dipasang, dan menangani penyimpanan bersama saat ada banyak server.">Merancang Rate Limiter</a><small>4 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="data" data-total="2">
+<section class="chap" data-section="data" data-total="3">
 <img class="chap__art" src="sections/data.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Data
 
 <p class="chap__desc">Skala database, replikasi, sharding, dan konsistensi.</p>
-<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 15 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Data">
 <form method="dialog" class="chap__dialog-head"><strong>Data</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -88,21 +89,22 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="data/db-scaling/" title="Menaikkan kapasitas database lewat indeks, read replica, dan sharding, serta melihat kenapa memilih kunci shard dan cara membaginya menentukan seberapa mahal penambahan server nanti.">Menskalakan Database</a><small>4 mnt</small></li>
 <li><a href="data/consistency/" title="Memahami konsistensi kuat dan eventual, kenapa replikasi menimbulkan pembacaan basi, cara menjaga read-your-writes, dan quorum sebagai kompromi antara kecepatan dan kebenaran.">Konsistensi Data</a><small>5 mnt</small></li>
+<li><a href="data/sharding/" title="Membagi data ke beberapa database lewat kunci shard, membandingkan hash dan rentang, dan memahami biaya seperti hot shard, query lintas shard, dan pemindahan data saat jumlah shard berubah.">Sharding dan Partisi Data</a><small>4 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="async" data-total="2">
+<section class="chap" data-section="async" data-total="3">
 <img class="chap__art" src="sections/async.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Asinkron
 
 <p class="chap__desc">Queue, retry, dan backpressure supaya sistem nggak tumbang.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Asinkron">
 <form method="dialog" class="chap__dialog-head"><strong>Asinkron</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -110,6 +112,7 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="async/queues/" title="Memisahkan produsen dan konsumen dengan antrean, memahami pengiriman at-least-once, dead-letter queue, dan kenapa pekerjaan di belakang antrean harus aman diulang.">Antrean Pesan</a><small>3 mnt</small></li>
 <li><a href="async/retries-backpressure/" title="Menahan sistem agar nggak tumbang saat produsen lebih cepat dari konsumen, dengan antrean berbatas, backpressure, dan membuang beban dengan sengaja.">Backpressure dan Load Shedding</a><small>4 mnt</small></li>
+<li><a href="async/event-driven/" title="Membangun layanan yang bereaksi terhadap peristiwa lewat publish dan subscribe, memahami keuntungan keterlepasan antar-layanan, dan biayanya seperti urutan, duplikat, dan sulitnya melacak alur.">Arsitektur Berbasis Peristiwa</a><small>4 mnt</small></li>
 </ol>
 
 </dialog>
@@ -138,15 +141,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="practice" data-total="2">
+<section class="chap" data-section="practice" data-total="3">
 <img class="chap__art" src="sections/practice.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Praktik
 
 <p class="chap__desc">Merancang pemendek URL dan cara memilih trade-off.</p>
-<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Praktik">
 <form method="dialog" class="chap__dialog-head"><strong>Praktik</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -154,6 +157,7 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="practice/url-shortener/" title="Menerapkan seluruh alur desain pada soal klasik pemendek URL, dari estimasi beban dan penyandian base62 sampai cache untuk jalur baca yang dominan, dengan prototipe kecil yang bisa dijalankan.">Merancang Pemendek URL</a><small>4 mnt</small></li>
 <li><a href="practice/choosing-tradeoffs/" title="Membandingkan opsi desain lewat matriks berbobot, menghindari rekayasa berlebihan, dan menilai usulan arsitektur dari AI agent dengan pertanyaan yang tepat.">Memilih Trade-off dengan Sadar</a><small>4 mnt</small></li>
+<li><a href="practice/rate-estimation-exercise/" title="Menghitung perkiraan lalu lintas, penyimpanan, dan bandwidth dari asumsi sederhana untuk layanan berbagi foto, lalu memeriksa apakah satu mesin cukup atau perlu dibagi.">Latihan Estimasi Kapasitas</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -190,11 +194,11 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 <ol class="path">
 <li><strong>Mulai</strong><span><a href="getting-started/requirements-estimation/">Kebutuhan dan Estimasi Beban</a><a href="getting-started/building-blocks/">Blok Bangunan Sistem Web</a></span></li>
-<li><strong>Skala</strong><span><a href="scaling/load-balancing/">Load Balancing</a><a href="scaling/caching/">Caching</a></span></li>
-<li><strong>Data</strong><span><a href="data/db-scaling/">Menskalakan Database</a><a href="data/consistency/">Konsistensi Data</a></span></li>
-<li><strong>Asinkron</strong><span><a href="async/queues/">Antrean Pesan</a><a href="async/retries-backpressure/">Backpressure dan Load Shedding</a></span></li>
+<li><strong>Skala</strong><span><a href="scaling/load-balancing/">Load Balancing</a><a href="scaling/caching/">Caching</a><a href="scaling/rate-limiter-design/">Merancang Rate Limiter</a></span></li>
+<li><strong>Data</strong><span><a href="data/db-scaling/">Menskalakan Database</a><a href="data/consistency/">Konsistensi Data</a><a href="data/sharding/">Sharding dan Partisi Data</a></span></li>
+<li><strong>Asinkron</strong><span><a href="async/queues/">Antrean Pesan</a><a href="async/retries-backpressure/">Backpressure dan Load Shedding</a><a href="async/event-driven/">Arsitektur Berbasis Peristiwa</a></span></li>
 <li><strong>Keandalan</strong><span><a href="reliability/timeouts-circuit-breaker/">Timeout dan Circuit Breaker</a><a href="reliability/failure-modes/">Mode Kegagalan dan Ketersediaan</a></span></li>
-<li><strong>Praktik</strong><span><a href="practice/url-shortener/">Merancang Pemendek URL</a><a href="practice/choosing-tradeoffs/">Memilih Trade-off dengan Sadar</a></span></li>
+<li><strong>Praktik</strong><span><a href="practice/url-shortener/">Merancang Pemendek URL</a><a href="practice/choosing-tradeoffs/">Memilih Trade-off dengan Sadar</a><a href="practice/rate-estimation-exercise/">Latihan Estimasi Kapasitas</a></span></li>
 </ol>
 
 ## Cara belajar di sini

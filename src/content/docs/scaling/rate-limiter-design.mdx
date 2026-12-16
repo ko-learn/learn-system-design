@@ -1,0 +1,79 @@
+---
+title: Merancang Rate Limiter
+description: Membatasi jumlah permintaan per klien dengan token bucket, menentukan di mana pembatas dipasang, dan menangani penyimpanan bersama saat ada banyak server.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Tanpa pembatas, satu klien yang salah konfigurasi atau jahat bisa menghabiskan kapasitas untuk semua orang. Rate limiter menetapkan batas permintaan per klien dalam jangka waktu tertentu, dan menolak kelebihannya dengan sopan.
+
+![Ilustrasi untuk bab Merancang Rate Limiter](../../../assets/chapter-art/scaling-rate-limiter-design.svg)
+
+## Token bucket
+
+Algoritma yang paling populer ialah token bucket. Bayangkan ember berisi token. Tiap permintaan mengambil satu token. Token diisi ulang dengan laju tetap sampai penuh. Kalau ember kosong, permintaan ditolak. Ukuran ember menentukan lonjakan yang boleh, dan laju isi ulang menentukan rata-rata jangka panjang.
+
+```js
+class TokenBucket {
+  constructor(capacity, refillPerSecond) {
+    this.capacity = capacity;
+    this.refillPerSecond = refillPerSecond;
+    this.tokens = capacity;
+    this.lastRefill = 0;
+  }
+  allow(nowSeconds) {
+    const elapsed = nowSeconds - this.lastRefill;
+    this.tokens = Math.min(this.capacity, this.tokens + elapsed * this.refillPerSecond);
+    this.lastRefill = nowSeconds;
+    if (this.tokens >= 1) {
+      this.tokens -= 1;
+      return true;
+    }
+    return false;
+  }
+}
+
+const bucket = new TokenBucket(3, 1);
+const results = [0, 0, 0, 0, 0.5, 1, 2, 2.1].map((t) => bucket.allow(t));
+console.log(results);
+```
+
+```text
+[
+  true,  true,
+  true,  false,
+  false, true,
+  true,  false
+]
+```
+
+Tiga permintaan pertama di detik 0 lolos (ember berisi tiga), yang keempat ditolak. Pada detik 1 satu token terisi lagi sehingga satu permintaan lolos. Waktu dimasukkan sebagai parameter supaya contohnya deterministik, kebiasaan yang juga berguna saat mengetes.
+
+## Di mana memasangnya
+
+Pembatas biasanya dipasang di gerbang API atau load balancer, sebelum permintaan menyentuh aplikasi. Dengan begitu lalu lintas berlebih dibuang sedini mungkin dan murah. Pembatas tambahan di dalam aplikasi bisa melindungi sumber daya mahal, seperti endpoint pembayaran, dengan batas yang lebih ketat.
+
+## Identitas klien
+
+Pilih apa yang dibatasi: alamat IP, kunci API, atau id pengguna. Alamat IP mudah tapi bisa menghukum banyak orang di balik satu NAT. Kunci API lebih adil dan cocok untuk layanan terbuka. Untuk melindungi dari serangan, kombinasikan beberapa tingkat.
+
+## Banyak server
+
+Kalau ada sepuluh server aplikasi, ember lokal di tiap server membuat batas sebenarnya sepuluh kali lipat. Solusinya menyimpan hitungan di tempat bersama yang cepat, seperti Redis, dengan operasi atomik supaya dua server nggak saling menimpa. Ada pertukaran: akses ke penyimpanan bersama menambah latensi, jadi sebagian sistem menerima ketidakakuratan kecil demi kecepatan dengan ember lokal yang sesekali disinkronkan.
+
+## Menjawab klien yang ditolak
+
+Balas dengan status 429 dan header yang memberi tahu kapan boleh mencoba lagi, misalnya `Retry-After`. Klien yang tahu kapan harus kembali nggak perlu menebak dan membanjiri ulang. Catat penolakan sebagai metrik, karena lonjakan penolakan bisa menandakan serangan atau klien yang rusak.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Periksa rancangan pembatas buatan agent: apakah batas berlaku lintas server, apakah ada header `Retry-After`, dan apakah waktu bisa disuntikkan untuk tes. Minta tes untuk lonjakan di awal dan isi ulang bertahap.
+</Aside>
+
+## Ringkasan
+
+- Token bucket mengizinkan lonjakan sebesar ember dan membatasi rata-rata lewat laju isi ulang.
+- Pasang pembatas sedini mungkin, di gerbang, dengan batas lebih ketat untuk endpoint mahal.
+- Dengan banyak server, simpan hitungan di penyimpanan bersama atau terima ketidakakuratan kecil.
+- Jawab dengan 429 dan `Retry-After`, lalu pantau penolakan.
