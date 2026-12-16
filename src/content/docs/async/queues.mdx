@@ -13,6 +13,8 @@ Nggak semua pekerjaan harus selesai sebelum pengguna mendapat jawaban. Mengirim 
 
 Tanpa antrean, server web mengerjakan semuanya sendiri: pengguna menunggu sampai email terkirim, dan kalau layanan email lambat, seluruh permintaan ikut lambat. Dengan antrean, server cuma menaruh pesan "kirim email ke Ani" dan langsung menjawab. Pekerja terpisah mengambil pesan dan mengerjakannya sesuai kemampuannya. Keuntungannya ada tiga: pengguna dapat jawaban cepat, lonjakan beban diserap antrean alih-alih menjatuhkan sistem, dan produsen serta konsumen bisa diskalakan sendiri-sendiri.
 
+![Aliran pesan lewat antrean](../../../assets/diagrams/queue-flow.svg)
+
 Harganya: pekerjaan selesai belakangan, jadi urutan dan keberhasilan nggak langsung kelihatan. Kamu butuh cara memantau antrean dan menangani kegagalan.
 
 ## Pengiriman at-least-once

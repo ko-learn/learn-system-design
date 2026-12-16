@@ -19,6 +19,8 @@ Pilih timeout dari data, bukan tebakan: lihat persentil ke-99 latensi normal, la
 
 Timeout melindungi satu panggilan. Tapi kalau layanan yang dituju memang sedang rusak, mengirim permintaan demi permintaan hanya memperburuk keadaan, baik untuknya maupun untukmu. Circuit breaker, seperti sekring listrik, memutus aliran saat terlalu banyak kegagalan.
 
+![Perpindahan keadaan circuit breaker](../../../assets/diagrams/breaker-states.svg)
+
 Ia punya tiga keadaan. Closed: semua permintaan lewat. Setelah beberapa kegagalan berturut-turut, ia berpindah ke open: permintaan langsung ditolak tanpa menghubungi layanan, sehingga pemanggil cepat gagal dan layanan yang sakit diberi waktu pulih. Setelah jeda, ia masuk half-open: satu permintaan percobaan dilewatkan. Kalau berhasil, kembali ke closed. Kalau gagal, kembali ke open.
 
 Contoh dengan batas dua kegagalan berturut-turut dan masa tunggu sepuluh satuan waktu:
