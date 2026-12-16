@@ -15,6 +15,8 @@ Pada arsitektur biasa, satu layanan memanggil layanan lain secara langsung dan m
 
 Saat pesanan dibuat, layanan pesanan menerbitkan peristiwa `order.created`. Layanan pengiriman, penagihan, dan notifikasi masing-masing berlangganan dan mengerjakan bagiannya. Menambah layanan baru, misalnya analitik, cukup berlangganan tanpa mengubah layanan pesanan sama sekali.
 
+![Alur publish dan subscribe](../../../assets/diagrams/pubsub-flow.svg)
+
 ```js
 const subscribers = {};
 

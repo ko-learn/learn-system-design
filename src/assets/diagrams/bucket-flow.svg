@@ -1,0 +1,45 @@
+<svg width="925pt" height="580pt"
+ viewBox="0.00 0.00 925.00 580.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 551.24)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="433.81" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Ukuran ember menentukan lonjakan</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M175.14,-336.02C175.14,-336.02 12.11,-336.02 12.11,-336.02 6.11,-336.02 0.11,-330.02 0.11,-324.02 0.11,-324.02 0.11,-232.82 0.11,-232.82 0.11,-226.82 6.11,-220.82 12.11,-220.82 12.11,-220.82 175.14,-220.82 175.14,-220.82 181.14,-220.82 187.14,-226.82 187.14,-232.82 187.14,-232.82 187.14,-324.02 187.14,-324.02 187.14,-330.02 181.14,-336.02 175.14,-336.02"/>
+<text xml:space="preserve" text-anchor="middle" x="93.62" y="-287.42" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Permintaan</text>
+<text xml:space="preserve" text-anchor="middle" x="93.62" y="-251.42" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">masuk</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M383.9,-336.02C383.9,-336.02 253.35,-336.02 253.35,-336.02 247.35,-336.02 241.35,-330.02 241.35,-324.02 241.35,-324.02 241.35,-232.82 241.35,-232.82 241.35,-226.82 247.35,-220.82 253.35,-220.82 253.35,-220.82 383.9,-220.82 383.9,-220.82 389.9,-220.82 395.9,-226.82 395.9,-232.82 395.9,-232.82 395.9,-324.02 395.9,-324.02 395.9,-330.02 389.9,-336.02 383.9,-336.02"/>
+<text xml:space="preserve" text-anchor="middle" x="318.62" y="-287.42" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Isi ulang</text>
+<text xml:space="preserve" text-anchor="middle" x="318.62" y="-251.42" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">token</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M188.55,-278.42C200.2,-278.42 212.11,-278.42 223.76,-278.42"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="223.46,-282.62 235.46,-278.42 223.46,-274.22 223.46,-282.62"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M625.55,-318.02C625.55,-318.02 461.7,-318.02 461.7,-318.02 455.7,-318.02 449.7,-312.02 449.7,-306.02 449.7,-306.02 449.7,-250.82 449.7,-250.82 449.7,-244.82 455.7,-238.82 461.7,-238.82 461.7,-238.82 625.55,-238.82 625.55,-238.82 631.55,-238.82 637.55,-244.82 637.55,-250.82 637.55,-250.82 637.55,-306.02 637.55,-306.02 637.55,-312.02 631.55,-318.02 625.55,-318.02"/>
+<text xml:space="preserve" text-anchor="middle" x="543.62" y="-269.42" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Ada token?</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M397.3,-278.42C408.5,-278.42 420.19,-278.42 431.87,-278.42"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="431.79,-282.62 443.79,-278.42 431.79,-274.22 431.79,-282.62"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M855.72,-336.02C855.72,-336.02 703.52,-336.02 703.52,-336.02 697.52,-336.02 691.52,-330.02 691.52,-324.02 691.52,-324.02 691.52,-232.82 691.52,-232.82 691.52,-226.82 697.52,-220.82 703.52,-220.82 703.52,-220.82 855.72,-220.82 855.72,-220.82 861.72,-220.82 867.72,-226.82 867.72,-232.82 867.72,-232.82 867.72,-324.02 867.72,-324.02 867.72,-330.02 861.72,-336.02 855.72,-336.02"/>
+<text xml:space="preserve" text-anchor="middle" x="779.62" y="-287.42" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Lolos atau</text>
+<text xml:space="preserve" text-anchor="middle" x="779.62" y="-251.42" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">429</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M638.79,-278.42C650.36,-278.42 662.23,-278.42 673.94,-278.42"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="673.8,-282.62 685.8,-278.42 673.8,-274.22 673.8,-282.62"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,43 @@
+<svg width="947pt" height="592pt"
+ viewBox="0.00 0.00 947.00 592.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 563.41)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="444.63" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Pendengar baru tinggal berlangganan</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M142.09,-342.1C142.09,-342.1 12.42,-342.1 12.42,-342.1 6.42,-342.1 0.42,-336.1 0.42,-330.1 0.42,-330.1 0.42,-238.9 0.42,-238.9 0.42,-232.9 6.42,-226.9 12.42,-226.9 12.42,-226.9 142.09,-226.9 142.09,-226.9 148.09,-226.9 154.09,-232.9 154.09,-238.9 154.09,-238.9 154.09,-330.1 154.09,-330.1 154.09,-336.1 148.09,-342.1 142.09,-342.1"/>
+<text xml:space="preserve" text-anchor="middle" x="77.26" y="-293.5" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Layanan</text>
+<text xml:space="preserve" text-anchor="middle" x="77.26" y="-257.5" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">pesanan</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M405.01,-324.1C405.01,-324.1 219.5,-324.1 219.5,-324.1 213.5,-324.1 207.5,-318.1 207.5,-312.1 207.5,-312.1 207.5,-256.9 207.5,-256.9 207.5,-250.9 213.5,-244.9 219.5,-244.9 219.5,-244.9 405.01,-244.9 405.01,-244.9 411.01,-244.9 417.01,-250.9 417.01,-256.9 417.01,-256.9 417.01,-312.1 417.01,-312.1 417.01,-318.1 411.01,-324.1 405.01,-324.1"/>
+<text xml:space="preserve" text-anchor="middle" x="312.26" y="-275.5" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Broker pesan</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M155.52,-284.5C166.6,-284.5 178.21,-284.5 189.88,-284.5"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="189.84,-288.7 201.84,-284.5 189.84,-280.3 189.84,-288.7"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M647.61,-324.1C647.61,-324.1 482.9,-324.1 482.9,-324.1 476.9,-324.1 470.9,-318.1 470.9,-312.1 470.9,-312.1 470.9,-256.9 470.9,-256.9 470.9,-250.9 476.9,-244.9 482.9,-244.9 482.9,-244.9 647.61,-244.9 647.61,-244.9 653.61,-244.9 659.61,-250.9 659.61,-256.9 659.61,-256.9 659.61,-312.1 659.61,-312.1 659.61,-318.1 653.61,-324.1 647.61,-324.1"/>
+<text xml:space="preserve" text-anchor="middle" x="565.26" y="-275.5" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Pengiriman</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M418.25,-284.5C429.85,-284.5 441.68,-284.5 453.35,-284.5"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="453.14,-288.7 465.14,-284.5 453.14,-280.3 453.14,-288.7"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M876.94,-324.1C876.94,-324.1 725.58,-324.1 725.58,-324.1 719.58,-324.1 713.58,-318.1 713.58,-312.1 713.58,-312.1 713.58,-256.9 713.58,-256.9 713.58,-250.9 719.58,-244.9 725.58,-244.9 725.58,-244.9 876.94,-244.9 876.94,-244.9 882.94,-244.9 888.94,-250.9 888.94,-256.9 888.94,-256.9 888.94,-312.1 888.94,-312.1 888.94,-318.1 882.94,-324.1 876.94,-324.1"/>
+<text xml:space="preserve" text-anchor="middle" x="801.26" y="-275.5" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Penagihan</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M661.1,-284.5C672.55,-284.5 684.3,-284.5 695.88,-284.5"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="695.55,-288.7 707.55,-284.5 695.55,-280.3 695.55,-288.7"/>
+</g>
+</g>
+</svg>

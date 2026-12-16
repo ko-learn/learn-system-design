@@ -15,6 +15,8 @@ Tanpa pembatas, satu klien yang salah konfigurasi atau jahat bisa menghabiskan k
 
 Algoritma yang paling populer ialah token bucket. Bayangkan ember berisi token. Tiap permintaan mengambil satu token. Token diisi ulang dengan laju tetap sampai penuh. Kalau ember kosong, permintaan ditolak. Ukuran ember menentukan lonjakan yang boleh, dan laju isi ulang menentukan rata-rata jangka panjang.
 
+![Alur token bucket](../../../assets/diagrams/bucket-flow.svg)
+
 ```js
 class TokenBucket {
   constructor(capacity, refillPerSecond) {

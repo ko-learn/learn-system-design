@@ -15,6 +15,8 @@ Satu database punya batas: ruang disk, memori, dan jumlah permintaan per detik. 
 
 Setiap baris harus punya aturan yang menentukan mesin mana yang menyimpannya. Aturan itu bekerja pada kunci shard, misalnya id pengguna. Memilih kunci ialah keputusan terpenting, karena sulit diubah belakangan. Kunci yang baik menyebar data dan beban merata, dan sesuai dengan cara data paling sering dicari.
 
+![Alur memilih shard](../../../assets/diagrams/shard-flow.svg)
+
 ## Dua cara membagi
 
 Cara pertama ialah hash: hitung hash dari kunci lalu ambil sisa bagi jumlah shard. Sebaran biasanya merata, tapi data yang berdekatan tersebar acak. Cara kedua ialah rentang: shard 1 memegang id 1 sampai 1000, shard 2 memegang 1001 sampai 2000, dan seterusnya. Pencarian rentang efisien, tapi beban bisa menumpuk di satu shard.

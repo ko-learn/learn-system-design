@@ -1,1 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#27889b"/></marker></defs><path d="M179 205H219" stroke="#27889b" stroke-width="2.5" fill="none" marker-end="url(#a)"/><path d="M379 205H419" stroke="#27889b" stroke-width="2.5" fill="none" marker-end="url(#a)"/><path d="M579 205H619" stroke="#27889b" stroke-width="2.5" fill="none" marker-end="url(#a)"/><rect x="25" y="160" width="150" height="90" rx="12" fill="#e2f4f8" stroke="#27889b" stroke-width="2"/><text x="100" y="200" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">Closed: semua</text><text x="100" y="220" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">lewat</text><rect x="225" y="160" width="150" height="90" rx="12" fill="#e2f4f8" stroke="#27889b" stroke-width="2"/><text x="300" y="210" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">Open: tolak cepat</text><rect x="425" y="160" width="150" height="90" rx="12" fill="#e2f4f8" stroke="#27889b" stroke-width="2"/><text x="500" y="200" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">Half-open: satu</text><text x="500" y="220" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">percobaan</text><rect x="625" y="160" width="150" height="90" rx="12" fill="#e2f4f8" stroke="#27889b" stroke-width="2"/><text x="700" y="200" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">Closed lagi kalau</text><text x="700" y="220" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">berhasil</text><text x="400" y="428" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#555">Kalau percobaan gagal, kembali ke open</text></svg>
+<svg width="977pt" height="609pt"
+ viewBox="0.00 0.00 977.00 609.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 580.29)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="459.64" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Kalau percobaan gagal, kembali ke open</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M187.03,-350.55C187.03,-350.55 11.52,-350.55 11.52,-350.55 5.52,-350.55 -0.48,-344.55 -0.48,-338.55 -0.48,-338.55 -0.48,-247.35 -0.48,-247.35 -0.48,-241.35 5.52,-235.35 11.52,-235.35 11.52,-235.35 187.03,-235.35 187.03,-235.35 193.03,-235.35 199.03,-241.35 199.03,-247.35 199.03,-247.35 199.03,-338.55 199.03,-338.55 199.03,-344.55 193.03,-350.55 187.03,-350.55"/>
+<text xml:space="preserve" text-anchor="middle" x="99.27" y="-301.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Closed:</text>
+<text xml:space="preserve" text-anchor="middle" x="99.27" y="-265.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">semua lewat</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M432.87,-350.55C432.87,-350.55 265.67,-350.55 265.67,-350.55 259.67,-350.55 253.67,-344.55 253.67,-338.55 253.67,-338.55 253.67,-247.35 253.67,-247.35 253.67,-241.35 259.67,-235.35 265.67,-235.35 265.67,-235.35 432.87,-235.35 432.87,-235.35 438.87,-235.35 444.87,-241.35 444.87,-247.35 444.87,-247.35 444.87,-338.55 444.87,-338.55 444.87,-344.55 438.87,-350.55 432.87,-350.55"/>
+<text xml:space="preserve" text-anchor="middle" x="349.27" y="-301.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Open: tolak</text>
+<text xml:space="preserve" text-anchor="middle" x="349.27" y="-265.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">cepat</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M200.43,-292.95C212.26,-292.95 224.39,-292.95 236.37,-292.95"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="236.03,-297.15 248.03,-292.95 236.03,-288.75 236.03,-297.15"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M667.45,-368.55C667.45,-368.55 511.1,-368.55 511.1,-368.55 505.1,-368.55 499.1,-362.55 499.1,-356.55 499.1,-356.55 499.1,-229.35 499.1,-229.35 499.1,-223.35 505.1,-217.35 511.1,-217.35 511.1,-217.35 667.45,-217.35 667.45,-217.35 673.45,-217.35 679.45,-223.35 679.45,-229.35 679.45,-229.35 679.45,-356.55 679.45,-356.55 679.45,-362.55 673.45,-368.55 667.45,-368.55"/>
+<text xml:space="preserve" text-anchor="middle" x="589.27" y="-319.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Half&#45;open:</text>
+<text xml:space="preserve" text-anchor="middle" x="589.27" y="-283.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">satu</text>
+<text xml:space="preserve" text-anchor="middle" x="589.27" y="-247.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">percobaan</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M446.05,-292.95C457.64,-292.95 469.53,-292.95 481.27,-292.95"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="481.17,-297.15 493.17,-292.95 481.17,-288.75 481.17,-297.15"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M907.38,-368.55C907.38,-368.55 745.16,-368.55 745.16,-368.55 739.16,-368.55 733.16,-362.55 733.16,-356.55 733.16,-356.55 733.16,-229.35 733.16,-229.35 733.16,-223.35 739.16,-217.35 745.16,-217.35 745.16,-217.35 907.38,-217.35 907.38,-217.35 913.38,-217.35 919.38,-223.35 919.38,-229.35 919.38,-229.35 919.38,-356.55 919.38,-356.55 919.38,-362.55 913.38,-368.55 907.38,-368.55"/>
+<text xml:space="preserve" text-anchor="middle" x="826.27" y="-319.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Closed lagi</text>
+<text xml:space="preserve" text-anchor="middle" x="826.27" y="-283.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">kalau</text>
+<text xml:space="preserve" text-anchor="middle" x="826.27" y="-247.95" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">berhasil</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M680.79,-292.95C692.13,-292.95 703.82,-292.95 715.41,-292.95"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="715.15,-297.15 727.15,-292.95 715.15,-288.75 715.15,-297.15"/>
+</g>
+</g>
+</svg>
