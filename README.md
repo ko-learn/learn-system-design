@@ -1,6 +1,6 @@
 # Learn System Design
 
-An English-language website: Merancang sistem yang tumbuh. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
+An English-language website: Designing systems that grow. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The site is published at https://ko-learn.github.io/learn-system-design/.
 

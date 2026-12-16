@@ -1,44 +1,44 @@
-<svg width="955pt" height="597pt"
- viewBox="0.00 0.00 955.00 597.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 568.14)">
+<svg width="879pt" height="554pt"
+ viewBox="0.00 0.00 879.00 554.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 525)">
 <title>G</title>
-<text xml:space="preserve" text-anchor="middle" x="448.83" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Kunci yang buruk menimbulkan hot shard</text>
+<text xml:space="preserve" text-anchor="middle" x="410.49" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">A bad key creates a hot shard</text>
 <g id="node1" class="node">
 <title>n0</title>
-<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M175.18,-326.47C175.18,-326.47 12.15,-326.47 12.15,-326.47 6.15,-326.47 0.15,-320.47 0.15,-314.47 0.15,-314.47 0.15,-259.27 0.15,-259.27 0.15,-253.27 6.15,-247.27 12.15,-247.27 12.15,-247.27 175.18,-247.27 175.18,-247.27 181.18,-247.27 187.18,-253.27 187.18,-259.27 187.18,-259.27 187.18,-314.47 187.18,-314.47 187.18,-320.47 181.18,-326.47 175.18,-326.47"/>
-<text xml:space="preserve" text-anchor="middle" x="93.67" y="-277.87" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Permintaan</text>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M135.51,-304.9C135.51,-304.9 12.46,-304.9 12.46,-304.9 6.46,-304.9 0.46,-298.9 0.46,-292.9 0.46,-292.9 0.46,-237.7 0.46,-237.7 0.46,-231.7 6.46,-225.7 12.46,-225.7 12.46,-225.7 135.51,-225.7 135.51,-225.7 141.51,-225.7 147.51,-231.7 147.51,-237.7 147.51,-237.7 147.51,-292.9 147.51,-292.9 147.51,-298.9 141.51,-304.9 135.51,-304.9"/>
+<text xml:space="preserve" text-anchor="middle" x="73.98" y="-256.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Request</text>
 </g>
 <g id="node2" class="node">
 <title>n1</title>
-<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M436.61,-344.47C436.61,-344.47 252.72,-344.47 252.72,-344.47 246.72,-344.47 240.72,-338.47 240.72,-332.47 240.72,-332.47 240.72,-241.27 240.72,-241.27 240.72,-235.27 246.72,-229.27 252.72,-229.27 252.72,-229.27 436.61,-229.27 436.61,-229.27 442.61,-229.27 448.61,-235.27 448.61,-241.27 448.61,-241.27 448.61,-332.47 448.61,-332.47 448.61,-338.47 442.61,-344.47 436.61,-344.47"/>
-<text xml:space="preserve" text-anchor="middle" x="344.67" y="-295.87" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hitung kunci</text>
-<text xml:space="preserve" text-anchor="middle" x="344.67" y="-259.87" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">shard</text>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M355.08,-322.9C355.08,-322.9 212.88,-322.9 212.88,-322.9 206.88,-322.9 200.88,-316.9 200.88,-310.9 200.88,-310.9 200.88,-219.7 200.88,-219.7 200.88,-213.7 206.88,-207.7 212.88,-207.7 212.88,-207.7 355.08,-207.7 355.08,-207.7 361.08,-207.7 367.08,-213.7 367.08,-219.7 367.08,-219.7 367.08,-310.9 367.08,-310.9 367.08,-316.9 361.08,-322.9 355.08,-322.9"/>
+<text xml:space="preserve" text-anchor="middle" x="283.98" y="-274.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Compute</text>
+<text xml:space="preserve" text-anchor="middle" x="283.98" y="-238.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">shard key</text>
 </g>
 <g id="edge1" class="edge">
 <title>n0&#45;&gt;n1</title>
-<path fill="none" stroke="#27889b" stroke-width="3" d="M188.45,-286.87C199.79,-286.87 211.49,-286.87 223.14,-286.87"/>
-<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="223,-291.07 235,-286.87 223,-282.67 223,-291.07"/>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M148.9,-265.3C160.09,-265.3 171.79,-265.3 183.42,-265.3"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="183.2,-269.5 195.2,-265.3 183.2,-261.1 183.2,-269.5"/>
 </g>
 <g id="node3" class="node">
 <title>n2</title>
-<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M670.45,-326.47C670.45,-326.47 514.88,-326.47 514.88,-326.47 508.88,-326.47 502.88,-320.47 502.88,-314.47 502.88,-314.47 502.88,-259.27 502.88,-259.27 502.88,-253.27 508.88,-247.27 514.88,-247.27 514.88,-247.27 670.45,-247.27 670.45,-247.27 676.45,-247.27 682.45,-253.27 682.45,-259.27 682.45,-259.27 682.45,-314.47 682.45,-314.47 682.45,-320.47 676.45,-326.47 670.45,-326.47"/>
-<text xml:space="preserve" text-anchor="middle" x="592.67" y="-277.87" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Pilih shard</text>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M585.09,-304.9C585.09,-304.9 432.88,-304.9 432.88,-304.9 426.88,-304.9 420.88,-298.9 420.88,-292.9 420.88,-292.9 420.88,-237.7 420.88,-237.7 420.88,-231.7 426.88,-225.7 432.88,-225.7 432.88,-225.7 585.09,-225.7 585.09,-225.7 591.09,-225.7 597.09,-231.7 597.09,-237.7 597.09,-237.7 597.09,-292.9 597.09,-292.9 597.09,-298.9 591.09,-304.9 585.09,-304.9"/>
+<text xml:space="preserve" text-anchor="middle" x="508.98" y="-256.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Pick shard</text>
 </g>
 <g id="edge2" class="edge">
 <title>n1&#45;&gt;n2</title>
-<path fill="none" stroke="#27889b" stroke-width="3" d="M449.99,-286.87C461.65,-286.87 473.54,-286.87 485.23,-286.87"/>
-<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="485.03,-291.07 497.03,-286.87 485.03,-282.67 485.03,-291.07"/>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M368.34,-265.3C379.69,-265.3 391.46,-265.3 403.13,-265.3"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="402.97,-269.5 414.97,-265.3 402.97,-261.1 402.97,-269.5"/>
 </g>
 <g id="node4" class="node">
 <title>n3</title>
-<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M885.26,-344.47C885.26,-344.47 748.07,-344.47 748.07,-344.47 742.07,-344.47 736.07,-338.47 736.07,-332.47 736.07,-332.47 736.07,-241.27 736.07,-241.27 736.07,-235.27 742.07,-229.27 748.07,-229.27 748.07,-229.27 885.26,-229.27 885.26,-229.27 891.26,-229.27 897.26,-235.27 897.26,-241.27 897.26,-241.27 897.26,-332.47 897.26,-332.47 897.26,-338.47 891.26,-344.47 885.26,-344.47"/>
-<text xml:space="preserve" text-anchor="middle" x="816.67" y="-295.87" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Query ke</text>
-<text xml:space="preserve" text-anchor="middle" x="816.67" y="-259.87" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">shard</text>
+<path fill="#e2f4f8" stroke="#27889b" stroke-width="3" d="M808.74,-322.9C808.74,-322.9 663.22,-322.9 663.22,-322.9 657.22,-322.9 651.22,-316.9 651.22,-310.9 651.22,-310.9 651.22,-219.7 651.22,-219.7 651.22,-213.7 657.22,-207.7 663.22,-207.7 663.22,-207.7 808.74,-207.7 808.74,-207.7 814.74,-207.7 820.74,-213.7 820.74,-219.7 820.74,-219.7 820.74,-310.9 820.74,-310.9 820.74,-316.9 814.74,-322.9 808.74,-322.9"/>
+<text xml:space="preserve" text-anchor="middle" x="735.98" y="-274.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Query the</text>
+<text xml:space="preserve" text-anchor="middle" x="735.98" y="-238.3" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">shard</text>
 </g>
 <g id="edge3" class="edge">
 <title>n2&#45;&gt;n3</title>
-<path fill="none" stroke="#27889b" stroke-width="3" d="M683.64,-286.87C695.16,-286.87 706.99,-286.87 718.62,-286.87"/>
-<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="718.32,-291.07 730.32,-286.87 718.32,-282.67 718.32,-291.07"/>
+<path fill="none" stroke="#27889b" stroke-width="3" d="M598.59,-265.3C610.04,-265.3 621.83,-265.3 633.47,-265.3"/>
+<polygon fill="#27889b" stroke="#27889b" stroke-width="3" points="633.23,-269.5 645.23,-265.3 633.23,-261.1 633.23,-269.5"/>
 </g>
 </g>
 </svg>

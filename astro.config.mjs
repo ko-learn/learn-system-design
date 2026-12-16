@@ -13,7 +13,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Learn System Design',
-			description: "Learn system design in English: load estimation, load balancers, caching, replication and sharding, consistency, queues, timeouts, circuit breakers, and how to weigh trade-offs.",
+			description: "Learn system design: load estimation, load balancers, caching, replication and sharding, consistency, queues, timeouts, circuit breakers, and how to weigh trade-offs.",
 			defaultLocale: 'root',
 			locales: { root: { label: 'English', lang: 'en' } },
 			lastUpdated: false,
