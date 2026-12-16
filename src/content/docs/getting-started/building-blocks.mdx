@@ -21,31 +21,16 @@ Pembagi paling penting antar-blok ialah apakah ia menyimpan keadaan. Server apli
 
 ## Menelusuri latensi
 
-Setiap blok menambah waktu. Simulasi berikut menjumlahkan latensi perjalanan sebuah permintaan, dengan dan tanpa cache. Angkanya fiktif tapi proporsinya realistis.
+Setiap blok menambah waktu. Tabel berikut menjumlahkan latensi perjalanan sebuah permintaan, dengan dan tanpa cache. Angkanya fiktif tapi proporsinya realistis.
 
-```js
-const latencyMs = {
-  dns: 20,
-  loadBalancer: 1,
-  app: 5,
-  cacheLookup: 1,
-  database: 30,
-};
-
-function request({ cacheHit }) {
-  let total = latencyMs.dns + latencyMs.loadBalancer + latencyMs.app + latencyMs.cacheLookup;
-  if (!cacheHit) total += latencyMs.database;
-  return total;
-}
-
-console.log('cache hit :', request({ cacheHit: true }), 'ms');
-console.log('cache miss:', request({ cacheHit: false }), 'ms');
-```
-
-```text
-cache hit : 27 ms
-cache miss: 57 ms
-```
+| Langkah | Waktu | Cache hit | Cache miss |
+| --- | --- | --- | --- |
+| DNS | 20 ms | ya | ya |
+| Load balancer | 1 ms | ya | ya |
+| Server aplikasi | 5 ms | ya | ya |
+| Cek cache | 1 ms | ya | ya |
+| Database | 30 ms | nggak | ya |
+| Total | | 27 ms | 57 ms |
 
 Cache menghemat seluruh perjalanan ke database, yaitu separuh lebih dari total waktu. Lihat juga bahwa DNS memakan lebih banyak waktu daripada logika aplikasi. Itu sebabnya klien memakai ulang koneksi dan menyimpan hasil DNS.
 

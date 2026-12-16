@@ -19,42 +19,13 @@ Teorema CAP merangkumnya: saat jaringan terputus (partisi), kamu harus memilih a
 
 ## Replika yang tertinggal
 
-Simulasi berikut memodelkan satu database utama (leader) dan satu salinan (follower) yang menerima pembaruan dengan jeda dua langkah.
+Tabel berikut memodelkan satu database utama (leader) dan satu salinan (follower) yang menerima pembaruan dengan jeda dua langkah.
 
-```js
-const leader = new Map();
-const follower = new Map();
-const pending = [];
-let clock = 0;
-
-function write(key, value) {
-  leader.set(key, value);
-  pending.push({ key, value, applyAt: clock + 2 });
-}
-
-function tick() {
-  clock++;
-  for (const change of [...pending]) {
-    if (change.applyAt <= clock) {
-      follower.set(change.key, change.value);
-      pending.splice(pending.indexOf(change), 1);
-    }
-  }
-}
-
-write('profil', 'nama baru');
-console.log('t0 baca follower:', follower.get('profil') ?? 'kosong');
-tick();
-console.log('t1 baca follower:', follower.get('profil') ?? 'kosong');
-tick();
-console.log('t2 baca follower:', follower.get('profil') ?? 'kosong');
-```
-
-```text
-t0 baca follower: kosong
-t1 baca follower: kosong
-t2 baca follower: nama baru
-```
+| Waktu | Leader | Follower | Pembacaan dari follower |
+| --- | --- | --- | --- |
+| t0 | profil = nama baru | belum ada | kosong |
+| t1 | profil = nama baru | belum ada | kosong |
+| t2 | profil = nama baru | profil = nama baru | nama baru |
 
 Pengguna menyimpan profilnya, memuat ulang halaman, dan melihat nama lama, karena pembacaan dilayani follower yang belum menyusul. Dari sisi pengguna, perubahannya hilang.
 
@@ -66,21 +37,11 @@ Keluhan di atas punya nama: pelanggaran read-your-writes, yaitu pengguna nggak m
 
 Untuk sistem tanpa leader tunggal, quorum memberi kompromi yang bisa diatur. Data disimpan di N salinan. Penulisan dianggap sukses setelah W salinan mengonfirmasi, dan pembacaan menanyakan R salinan lalu memakai yang terbaru. Selama R + W lebih besar dari N, setiap pembacaan pasti menyentuh setidaknya satu salinan yang punya penulisan terakhir.
 
-```js
-function isStrong(n, w, r) {
-  return r + w > n;
-}
-
-console.log('N=3 W=2 R=2:', isStrong(3, 2, 2));
-console.log('N=3 W=1 R=1:', isStrong(3, 1, 1));
-console.log('N=3 W=3 R=1:', isStrong(3, 3, 1));
-```
-
-```text
-N=3 W=2 R=2: true
-N=3 W=1 R=1: false
-N=3 W=3 R=1: true
-```
+| N | W | R | R + W lebih besar dari N? | Pembacaan pasti terbaru? |
+| --- | --- | --- | --- | --- |
+| 3 | 2 | 2 | 4 > 3, ya | ya |
+| 3 | 1 | 1 | 2 > 3, nggak | nggak |
+| 3 | 3 | 1 | 4 > 3, ya | ya |
 
 Pilihan W=2 dan R=2 menyeimbangkan keduanya. W=3 dan R=1 membuat pembacaan cepat tapi penulisan gagal kalau satu salinan mati. Angka-angka ini ialah tuas yang kamu putar sesuai kebutuhan.
 

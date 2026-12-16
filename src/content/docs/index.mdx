@@ -21,7 +21,7 @@ import { Icon } from '@astrojs/starlight/components';
 <div class="home-stats">
 	<div><strong>12</strong><span>bab pendek</span></div>
 	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>23</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>4</strong><span>blok kode untuk dicoba</span></div>
 </div>
 
 ## Isi materi
@@ -56,7 +56,7 @@ import { Icon } from '@astrojs/starlight/components';
 ### Skala
 
 <p class="chap__desc">Load balancing dan caching untuk menahan lonjakan.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
 
 <button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
 
@@ -65,7 +65,7 @@ import { Icon } from '@astrojs/starlight/components';
 
 <ol class="chap__list">
 <li><a href="scaling/load-balancing/" title="Membagi permintaan ke beberapa server dengan round robin, least connections, dan hashing, memakai health check, dan melihat kenapa strategi sederhana bisa timpang saat durasi permintaan berbeda.">Load Balancing</a><small>4 mnt</small></li>
-<li><a href="scaling/caching/" title="Mempercepat pembacaan dengan cache-aside, mengelola TTL dan eviksi LRU, menjaga data tetap segar, dan menghindari cache stampede saat satu kunci populer kedaluwarsa.">Caching</a><small>3 mnt</small></li>
+<li><a href="scaling/caching/" title="Mempercepat pembacaan dengan cache-aside, mengelola TTL dan eviksi LRU, menjaga data tetap segar, dan menghindari cache stampede saat satu kunci populer kedaluwarsa.">Caching</a><small>4 mnt</small></li>
 </ol>
 
 </dialog>
@@ -87,7 +87,7 @@ import { Icon } from '@astrojs/starlight/components';
 
 <ol class="chap__list">
 <li><a href="data/db-scaling/" title="Menaikkan kapasitas database lewat indeks, read replica, dan sharding, serta melihat kenapa memilih kunci shard dan cara membaginya menentukan seberapa mahal penambahan server nanti.">Menskalakan Database</a><small>4 mnt</small></li>
-<li><a href="data/consistency/" title="Memahami konsistensi kuat dan eventual, kenapa replikasi menimbulkan pembacaan basi, cara menjaga read-your-writes, dan quorum sebagai kompromi antara kecepatan dan kebenaran.">Konsistensi Data</a><small>4 mnt</small></li>
+<li><a href="data/consistency/" title="Memahami konsistensi kuat dan eventual, kenapa replikasi menimbulkan pembacaan basi, cara menjaga read-your-writes, dan quorum sebagai kompromi antara kecepatan dan kebenaran.">Konsistensi Data</a><small>5 mnt</small></li>
 </ol>
 
 </dialog>
@@ -122,7 +122,7 @@ import { Icon } from '@astrojs/starlight/components';
 ### Keandalan
 
 <p class="chap__desc">Timeout, circuit breaker, dan mode kegagalan.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
 
 <button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
 
@@ -130,7 +130,7 @@ import { Icon } from '@astrojs/starlight/components';
 <form method="dialog" class="chap__dialog-head"><strong>Keandalan</strong><button type="submit" aria-label="Tutup">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="reliability/timeouts-circuit-breaker/" title="Mencegah satu layanan lambat menjatuhkan seluruh sistem dengan timeout yang tegas dan circuit breaker yang berpindah antara closed, open, dan half-open.">Timeout dan Circuit Breaker</a><small>3 mnt</small></li>
+<li><a href="reliability/timeouts-circuit-breaker/" title="Mencegah satu layanan lambat menjatuhkan seluruh sistem dengan timeout yang tegas dan circuit breaker yang berpindah antara closed, open, dan half-open.">Timeout dan Circuit Breaker</a><small>4 mnt</small></li>
 <li><a href="reliability/failure-modes/" title="Menghitung ketersediaan sebagai persentase downtime, memahami komponen seri dan paralel, mengenali titik kegagalan tunggal, dan membatasi radius ledakan sebuah kegagalan.">Mode Kegagalan dan Ketersediaan</a><small>4 mnt</small></li>
 </ol>
 
@@ -144,7 +144,7 @@ import { Icon } from '@astrojs/starlight/components';
 ### Praktik
 
 <p class="chap__desc">Merancang pemendek URL dan cara memilih trade-off.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
 
 <button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
 
@@ -152,7 +152,7 @@ import { Icon } from '@astrojs/starlight/components';
 <form method="dialog" class="chap__dialog-head"><strong>Praktik</strong><button type="submit" aria-label="Tutup">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="practice/url-shortener/" title="Menerapkan seluruh alur desain pada soal klasik pemendek URL, dari estimasi beban dan penyandian base62 sampai cache untuk jalur baca yang dominan, dengan prototipe kecil yang bisa dijalankan.">Merancang Pemendek URL</a><small>3 mnt</small></li>
+<li><a href="practice/url-shortener/" title="Menerapkan seluruh alur desain pada soal klasik pemendek URL, dari estimasi beban dan penyandian base62 sampai cache untuk jalur baca yang dominan, dengan prototipe kecil yang bisa dijalankan.">Merancang Pemendek URL</a><small>4 mnt</small></li>
 <li><a href="practice/choosing-tradeoffs/" title="Membandingkan opsi desain lewat matriks berbobot, menghindari rekayasa berlebihan, dan menilai usulan arsitektur dari AI agent dengan pertanyaan yang tepat.">Memilih Trade-off dengan Sadar</a><small>4 mnt</small></li>
 </ol>
 

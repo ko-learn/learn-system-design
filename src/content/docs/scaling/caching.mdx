@@ -15,29 +15,10 @@ Cache menyimpan hasil yang mahal dihitung atau diambil, supaya permintaan beriku
 
 Pola yang paling umum disebut cache-aside. Aplikasi mengecek cache dulu. Kalau ada (hit), langsung pakai. Kalau nggak ada (miss), ambil dari database, simpan ke cache, lalu kembalikan. Aplikasi yang mengurus cache, jadi cache bisa mati tanpa merusak apa pun, hanya lebih lambat.
 
-```js
-const cache = new Map();
-let dbReads = 0;
-
-function readFromDb(id) {
-  dbReads++;
-  return { id, name: `produk-${id}` };
-}
-
-function getProduct(id) {
-  if (cache.has(id)) return cache.get(id);
-  const value = readFromDb(id);
-  cache.set(id, value);
-  return value;
-}
-
-for (const id of [1, 2, 1, 1, 3, 2, 1]) getProduct(id);
-console.log('baca database:', dbReads, 'dari 7 permintaan');
-```
-
-```text
-baca database: 3 dari 7 permintaan
-```
+| Permintaan | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Produk | 1 | 2 | 1 | 1 | 3 | 2 | 1 |
+| Hasil | miss | miss | hit | hit | miss | hit | hit |
 
 Tujuh permintaan cuma memicu tiga pembacaan database. Perbandingan hit terhadap total, yaitu rasio hit, ialah ukuran utama kesehatan cache. Di sini 4 dari 7, sekitar 57 persen.
 
@@ -89,30 +70,7 @@ Masalah tersulit: kapan isi cache dianggap salah? Cara paling sederhana ialah TT
 
 Bayangkan kunci yang sangat populer kedaluwarsa. Seribu permintaan tiba bersamaan, semuanya miss, dan semuanya menyerbu database untuk data yang sama. Itu stampede. Salah satu penangkalnya ialah menggabungkan permintaan yang sedang berjalan: kalau sudah ada yang mengambil kunci itu, yang lain menunggu hasilnya.
 
-```js
-const inflight = new Map();
-let dbReads = 0;
-
-async function slowRead(key) {
-  dbReads++;
-  await new Promise((resolve) => setTimeout(resolve, 10));
-  return `nilai-${key}`;
-}
-
-function load(key) {
-  if (!inflight.has(key)) {
-    inflight.set(key, slowRead(key).finally(() => inflight.delete(key)));
-  }
-  return inflight.get(key);
-}
-
-const results = await Promise.all(Array.from({ length: 1000 }, () => load('populer')));
-console.log(results.length, 'permintaan,', dbReads, 'baca database');
-```
-
-```text
-1000 permintaan, 1 baca database
-```
+Hasilnya: seribu permintaan serentak untuk kunci yang sama hanya memicu satu pembacaan database, karena yang lain menunggu hasil permintaan pertama.
 
 <Aside type="tip" title="Kalau dikerjakan AI agent">
 Kalau agent menambahkan cache, tanyakan empat hal: apa kuncinya, berapa TTL-nya, kapan entri dihapus saat data berubah, dan apa yang terjadi kalau cache mati. Cache tanpa jawaban untuk keempatnya sering menyajikan data basi tanpa ada yang tahu.

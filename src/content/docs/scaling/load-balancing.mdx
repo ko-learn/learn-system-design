@@ -13,47 +13,18 @@ Satu server punya batas. Saat beban melampauinya, kamu punya dua pilihan: server
 
 Strategi paling sederhana ialah bergiliran: permintaan pertama ke server A, kedua ke B, ketiga ke C, lalu kembali ke A. Pembagiannya adil kalau semua permintaan sama berat dan semua server sama kuat.
 
-```js
-function roundRobin(servers) {
-  let next = 0;
-  return () => servers[next++ % servers.length];
-}
-
-const pick = roundRobin(['A', 'B', 'C']);
-const counts = { A: 0, B: 0, C: 0 };
-for (let i = 0; i < 9; i++) counts[pick()]++;
-console.log(counts);
-```
-
-```text
-{ A: 3, B: 3, C: 3 }
-```
+Sembilan permintaan yang dibagi ke tiga server menghasilkan A 3, B 3, dan C 3.
 
 ## Masalah saat durasi nggak sama
 
-Dalam praktik, permintaan nggak sama berat. Satu permintaan membuat laporan selama dua detik, yang lain cuma membaca satu baris. Round robin nggak peduli: ia terus bergiliran walau satu server sedang tersumbat. Simulasi berikut membandingkannya dengan least connections, yang mengirim permintaan ke server dengan pekerjaan paling sedikit.
+Dalam praktik, permintaan nggak sama berat. Satu permintaan membuat laporan selama dua detik, yang lain cuma membaca satu baris. Round robin nggak peduli: ia terus bergiliran walau satu server sedang tersumbat. Contoh berikut membandingkannya dengan least connections, yang mengirim permintaan ke server dengan pekerjaan paling sedikit.
 
-```js
-const durations = [10, 1, 1, 10, 1, 1, 10, 1, 1];
+Sembilan permintaan berdurasi 10, 1, 1, 10, 1, 1, 10, 1, 1 satuan waktu dibagi ke tiga server:
 
-function simulate(chooser) {
-  const load = [0, 0, 0];
-  for (const d of durations) load[chooser(load)] += d;
-  return load;
-}
-
-let turn = 0;
-const roundRobin = () => turn++ % 3;
-const leastLoaded = (load) => load.indexOf(Math.min(...load));
-
-console.log('round robin   :', simulate(roundRobin));
-console.log('least loaded  :', simulate(leastLoaded));
-```
-
-```text
-round robin   : [ 30, 3, 3 ]
-least loaded  : [ 12, 11, 13 ]
-```
+| Strategi | Server A | Server B | Server C |
+| --- | --- | --- | --- |
+| Round robin | 30 | 3 | 3 |
+| Least loaded | 12 | 11 | 13 |
 
 Round robin menumpuk seluruh permintaan berat di server pertama: beban 30 berbanding 3. Least loaded meratakannya jadi kisaran 11 sampai 13 di tiap server. Perbedaannya besar, dan sepenuhnya disebabkan oleh variasi durasi, bukan jumlah permintaan.
 

@@ -13,22 +13,11 @@ Pemendek URL cocok jadi latihan karena fungsinya sederhana tapi desainnya menyen
 
 Fungsinya dua: membuat tautan pendek dari tautan panjang, dan mengarahkan pengunjung ke tautan asal. Kebutuhan non-fungsionalnya: tautan pendek harus pendek, nggak boleh bentrok, dan pengalihan harus cepat. Mari kita asumsikan seratus juta tautan baru per bulan dan seratus kali lebih banyak klik daripada pembuatan.
 
-```js
-const newPerMonth = 100_000_000;
-const writesPerSecond = newPerMonth / (30 * 86400);
-const readsPerSecond = writesPerSecond * 100;
-const linksIn5Years = newPerMonth * 12 * 5;
-
-console.log('tulis/detik:', Math.round(writesPerSecond));
-console.log('baca/detik :', Math.round(readsPerSecond));
-console.log('tautan 5 tahun:', linksIn5Years.toLocaleString('en-US'));
-```
-
-```text
-tulis/detik: 39
-baca/detik : 3858
-tautan 5 tahun: 6,000,000,000
-```
+| Ukuran | Nilai |
+| --- | --- |
+| Tulis per detik | 39 |
+| Baca per detik | 3.858 |
+| Tautan dalam 5 tahun | 6.000.000.000 |
 
 Beban tulis cuma sekitar 39 per detik, kecil. Beban baca hampir 4.000 per detik, dan puncaknya bisa beberapa kali lipat. Sistem ini jelas didominasi pembacaan, yang artinya cache akan menjadi bintangnya. Enam miliar tautan dalam lima tahun juga menentukan panjang kode: berapa karakter yang kita butuhkan?
 
@@ -68,48 +57,9 @@ Enam miliar muat di enam karakter, dan tujuh karakter memberi ruang jauh lebih l
 
 ## Prototipe dengan cache
 
-Jalur baca dilayani cache dulu, baru database. Prototipe berikut memakai `Map` sebagai database dan cache kecil di depannya.
+Jalur baca dilayani cache dulu, baru database. Prototipenya sederhana: satu peta sebagai database dan satu peta lagi sebagai cache di depannya.
 
-```js
-const alphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const encode = (n) => {
-  let s = '';
-  do {
-    s = alphabet[n % 62] + s;
-    n = Math.floor(n / 62);
-  } while (n > 0);
-  return s;
-};
-
-const db = new Map();
-const cache = new Map();
-let counter = 1000;
-let dbReads = 0;
-
-function shorten(url) {
-  const code = encode(counter++);
-  db.set(code, url);
-  return code;
-}
-
-function resolve(code) {
-  if (cache.has(code)) return cache.get(code);
-  dbReads++;
-  const url = db.get(code);
-  if (url) cache.set(code, url);
-  return url;
-}
-
-const code = shorten('https://example.com/halaman/sangat/panjang');
-for (let i = 0; i < 100; i++) resolve(code);
-console.log(code, '->', resolve(code));
-console.log('baca database:', dbReads, 'dari 101 klik');
-```
-
-```text
-g8 -> https://example.com/halaman/sangat/panjang
-baca database: 1 dari 101 klik
-```
+Alurnya: saat ada klik, sistem memeriksa cache lebih dulu. Kalau kosong, ia membaca database sekali dan menyimpan hasilnya di cache. Untuk seratus satu klik pada kode yang sama, database hanya disentuh satu kali.
 
 Seratus satu klik hanya satu kali menyentuh database. Itu inti desain: sistem yang dominan baca dilayani cache, dan database cuma bertugas menyimpan. Untuk pengalihan, pilih status 301 kalau tautannya permanen, atau 302 kalau kamu ingin menghitung setiap klik, karena browser menyimpan 301 dan nggak akan menghubungimu lagi.
 

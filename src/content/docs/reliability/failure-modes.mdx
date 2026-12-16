@@ -15,20 +15,11 @@ Semua komponen akhirnya gagal: disk rusak, jaringan putus, rilis buruk, atau cum
 
 Ketersediaan dinyatakan dalam persen waktu sistem melayani, sering disebut jumlah sembilan. Angka yang tampak kecil ternyata berarti banyak jam. Hitungannya sederhana: persentase ketidaktersediaan dikalikan jumlah jam dalam setahun.
 
-```js
-const hoursPerYear = 24 * 365;
-
-for (const availability of [0.99, 0.999, 0.9999]) {
-  const downtime = hoursPerYear * (1 - availability);
-  console.log(`${availability * 100}% -> ${downtime.toFixed(2)} jam per tahun`);
-}
-```
-
-```text
-99% -> 87.60 jam per tahun
-99.9% -> 8.76 jam per tahun
-99.99% -> 0.88 jam per tahun
-```
+| Ketersediaan | Downtime per tahun |
+| --- | --- |
+| 99% | 87,60 jam |
+| 99,9% | 8,76 jam |
+| 99,99% | 0,88 jam |
 
 Satu sembilan tambahan memangkas downtime sepuluh kali lipat, tapi biayanya naik jauh lebih besar. Target 99,99 persen hanya sekitar 53 menit per tahun, termasuk semua rilis dan pemeliharaan. Tentukan target dari kebutuhan bisnis, bukan dari rasa ingin yang terbaik.
 
@@ -36,20 +27,10 @@ Satu sembilan tambahan memangkas downtime sepuluh kali lipat, tapi biayanya naik
 
 Kalau sebuah permintaan harus melewati beberapa komponen berurutan, ketersediaannya dikalikan. Tiga komponen yang masing-masing 99,9 persen menghasilkan sistem yang lebih buruk dari ketiganya. Sebaliknya, dua salinan yang masing-masing 99,9 persen dan saling menggantikan hanya gagal kalau keduanya gagal bersamaan.
 
-```js
-const part = 0.999;
-
-const series = part * part * part;
-const parallel = 1 - (1 - part) * (1 - part);
-
-console.log('tiga komponen berurutan :', (series * 100).toFixed(4) + '%');
-console.log('dua salinan paralel     :', (parallel * 100).toFixed(4) + '%');
-```
-
-```text
-tiga komponen berurutan : 99.7003%
-dua salinan paralel     : 99.9999%
-```
+| Susunan | Ketersediaan |
+| --- | --- |
+| Tiga komponen berurutan (masing-masing 99,9%) | 99,7003% |
+| Dua salinan paralel (masing-masing 99,9%) | 99,9999% |
 
 Pelajarannya: kurangi komponen yang harus berurutan, dan gandakan yang penting. Redundansi mengubah 99,9 persen menjadi 99,9999 persen. Tapi hitungan ini mengandaikan kegagalan terjadi bebas satu sama lain. Dua salinan di rak yang sama dan di sumber listrik yang sama bisa mati bersamaan.
 

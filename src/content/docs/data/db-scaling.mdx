@@ -19,26 +19,7 @@ Kebanyakan sistem membaca jauh lebih banyak daripada menulis. Pembagian 90 perse
 
 Saat satu database nggak muat atau nggak sanggup menulis cukup cepat, data dibagi ke beberapa shard. Kunci shard menentukan data mana masuk ke shard mana. Cara termudah: hitung hash dari kunci lalu ambil sisa bagi dengan jumlah shard.
 
-```js
-function hash(text) {
-  let h = 2166136261;
-  for (const ch of text) {
-    h ^= ch.charCodeAt(0);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return h;
-}
-
-const shardOf = (key, shards) => hash(key) % shards;
-
-const counts = [0, 0, 0];
-for (let i = 0; i < 3000; i++) counts[shardOf(`user-${i}`, 3)]++;
-console.log(counts);
-```
-
-```text
-[ 1018, 1005, 977 ]
-```
+Untuk 3.000 pengguna contoh, hasilnya 1.018 di shard pertama, 1.005 di shard kedua, dan 977 di shard ketiga.
 
 Hasil hash menyebar hampir rata: sekitar seribu pengguna di tiap shard, selisih terbesarnya kurang dari tiga persen. Itu bagus. Tapi lihat apa yang terjadi saat kamu menambah satu shard.
 
@@ -46,28 +27,7 @@ Hasil hash menyebar hampir rata: sekitar seribu pengguna di tiap shard, selisih 
 
 Dengan sisa bagi, menambah shard dari tiga ke empat mengubah rumusnya, dan kebanyakan kunci pindah ke shard lain. Memindahkan data itu mahal dan berisiko.
 
-```js
-function hash(text) {
-  let h = 2166136261;
-  for (const ch of text) {
-    h ^= ch.charCodeAt(0);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return h;
-}
-
-let moved = 0;
-const total = 3000;
-for (let i = 0; i < total; i++) {
-  const key = `user-${i}`;
-  if (hash(key) % 3 !== hash(key) % 4) moved++;
-}
-console.log(`${Math.round((moved / total) * 100)}% kunci pindah shard`);
-```
-
-```text
-75% kunci pindah shard
-```
+Dari 3.000 kunci contoh, 75 persen pindah shard saat jumlah shard naik dari tiga ke empat.
 
 Tiga perempat data harus dipindahkan hanya untuk menambah satu server. Consistent hashing mengatasinya: kunci dan shard sama-sama ditempatkan di sebuah lingkaran, dan tiap kunci dimiliki shard terdekat searah jarum jam. Menambah shard baru hanya mengambil sebagian kecil kunci dari tetangganya, sekitar satu per jumlah shard baru, bukan tiga perempat.
 

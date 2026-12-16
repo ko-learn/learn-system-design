@@ -13,27 +13,17 @@ Antrean menyerap lonjakan, tapi nggak ajaib. Kalau permintaan terus datang lebih
 
 ## Antrean tanpa batas ialah bom waktu
 
-Simulasi berikut memodelkan produsen yang mengirim lima pekerjaan per detik dan konsumen yang hanya sanggup tiga. Selisihnya menumpuk.
+Tabel berikut memodelkan produsen yang mengirim lima pekerjaan per detik dan konsumen yang hanya sanggup tiga. Selisihnya menumpuk.
 
-```js
-const produced = 5;
-const consumed = 3;
-let depth = 0;
-const history = [];
+| Detik | Masuk | Diproses | Kedalaman antrean |
+| --- | --- | --- | --- |
+| 1 | 5 | 3 | 2 |
+| 2 | 5 | 3 | 4 |
+| 3 | 5 | 3 | 6 |
+| 4 | 5 | 3 | 8 |
+| 5 | 5 | 3 | 10 |
 
-for (let second = 1; second <= 5; second++) {
-  depth += produced;
-  depth -= Math.min(depth, consumed);
-  history.push(depth);
-}
-console.log('kedalaman antrean per detik:', history);
-console.log('lama tunggu pekerjaan terakhir:', Math.round(depth / consumed), 'detik');
-```
-
-```text
-kedalaman antrean per detik: [ 2, 4, 6, 8, 10 ]
-lama tunggu pekerjaan terakhir: 3 detik
-```
+Pekerjaan terakhir menunggu sekitar 3 detik.
 
 Setelah lima detik, ada sepuluh pekerjaan menunggu dan pekerjaan terakhir menunggu tiga detik. Kalau berlangsung berjam-jam, antrean membengkak dan waktu tunggu merambat tanpa batas. Sistemnya "masih hidup" tapi sebenarnya gagal: semua jawaban datang terlambat.
 
@@ -41,21 +31,7 @@ Setelah lima detik, ada sepuluh pekerjaan menunggu dan pekerjaan terakhir menung
 
 Solusi pertama: beri antrean ukuran maksimum. Saat penuh, tolak pekerjaan baru dengan jelas, misalnya dengan balasan 503 atau 429. Menolak sebagian lebih baik daripada menerima semuanya lalu menjawab semuanya terlambat. Pembuangan beban dengan sengaja ini disebut load shedding.
 
-```js
-const LIMIT = 4;
-const queue = [];
-let rejected = 0;
-
-for (let i = 1; i <= 10; i++) {
-  if (queue.length >= LIMIT) rejected++;
-  else queue.push(i);
-}
-console.log('diterima:', queue.length, 'ditolak:', rejected);
-```
-
-```text
-diterima: 4 ditolak: 6
-```
+Dengan batas antrean empat, dari sepuluh pekerjaan yang datang, empat diterima dan enam ditolak.
 
 Pekerjaan yang diterima akan selesai dengan waktu tunggu yang terbatas. Pekerjaan yang ditolak diberi tahu sekarang, jadi klien bisa mencoba lagi nanti atau memberi pesan ke pengguna.
 

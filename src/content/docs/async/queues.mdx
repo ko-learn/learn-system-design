@@ -19,42 +19,13 @@ Harganya: pekerjaan selesai belakangan, jadi urutan dan keberhasilan nggak langs
 
 Kebanyakan antrean menjamin pesan terkirim setidaknya sekali (at-least-once). Pekerja mengambil pesan, mengerjakannya, lalu mengonfirmasi (ack). Kalau pekerja mati sebelum ack, antrean menganggap pesan itu belum selesai dan mengirimnya lagi. Jaminan ini aman dari kehilangan, tapi berarti sebuah pesan bisa diproses lebih dari sekali.
 
-Simulasi berikut memperlihatkan pekerja yang gagal pada percobaan pertama untuk pesan tertentu. Setelah tiga kegagalan, pesan dipindahkan ke dead-letter queue, yaitu tempat menyimpan pesan bermasalah untuk diperiksa manusia.
+Tabel berikut memperlihatkan tiga pesan, dengan pesan nomor 2 yang selalu gagal. Setelah tiga kegagalan, pesan dipindahkan ke dead-letter queue, yaitu tempat menyimpan pesan bermasalah untuk diperiksa manusia.
 
-```js
-const MAX_ATTEMPTS = 3;
-const queue = [
-  { id: 1, attempts: 0, poison: false },
-  { id: 2, attempts: 0, poison: true },
-  { id: 3, attempts: 0, poison: false },
-];
-const done = [];
-const deadLetter = [];
-
-function work(message) {
-  if (message.poison) throw new Error('gagal diproses');
-}
-
-while (queue.length > 0) {
-  const message = queue.shift();
-  message.attempts++;
-  try {
-    work(message);
-    done.push(message.id);
-  } catch {
-    if (message.attempts >= MAX_ATTEMPTS) deadLetter.push(message.id);
-    else queue.push(message);
-  }
-}
-
-console.log('selesai:', done);
-console.log('dead-letter:', deadLetter);
-```
-
-```text
-selesai: [ 1, 3 ]
-dead-letter: [ 2 ]
-```
+| Pesan | Percobaan | Hasil |
+| --- | --- | --- |
+| 1 | 1 | selesai |
+| 2 | 3, selalu gagal | dipindah ke dead-letter queue |
+| 3 | 1 | selesai |
 
 Pesan nomor 2 selalu gagal. Tanpa batas percobaan dan dead-letter queue, ia akan berputar selamanya dan menghabiskan kapasitas pekerja. Pesan semacam itu disebut poison message.
 

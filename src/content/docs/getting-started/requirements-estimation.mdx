@@ -37,28 +37,12 @@ console.log(rps.toFixed(1));
 
 Sejuta permintaan per hari ternyata cuma sekitar 12 permintaan per detik. Angka ini sering mengejutkan: sistem yang terdengar besar, kalau dihitung, kadang bisa dilayani satu server biasa.
 
-Beban nggak merata sepanjang hari, jadi hitung juga puncaknya. Aturan praktis: puncak sekitar dua sampai tiga kali rata-rata. Fungsi berikut menghitung beban dan penyimpanan dari asumsi yang bisa kamu ubah.
+Beban nggak merata sepanjang hari, jadi hitung juga puncaknya. Aturan praktis: puncak sekitar dua sampai tiga kali rata-rata. Tabel berikut menghitung beban dan penyimpanan dari dua asumsi, dengan 500 byte per aksi dan faktor puncak 3. Kamu bisa mengganti angkanya dengan asumsimu sendiri.
 
-```js
-function estimate({ dailyUsers, actionsPerUser, bytesPerAction, peakFactor = 3 }) {
-  const perDay = dailyUsers * actionsPerUser;
-  const avgRps = perDay / 86400;
-  const storageGbPerYear = (perDay * bytesPerAction * 365) / 1e9;
-  return {
-    avgRps: Math.round(avgRps),
-    peakRps: Math.round(avgRps * peakFactor),
-    storageGbPerYear: Math.round(storageGbPerYear),
-  };
-}
-
-console.log(estimate({ dailyUsers: 1_000_000, actionsPerUser: 10, bytesPerAction: 500 }));
-console.log(estimate({ dailyUsers: 50_000_000, actionsPerUser: 20, bytesPerAction: 500 }));
-```
-
-```text
-{ avgRps: 116, peakRps: 347, storageGbPerYear: 1825 }
-{ avgRps: 11574, peakRps: 34722, storageGbPerYear: 182500 }
-```
+| Skenario | Pengguna harian | Aksi per pengguna | Rata-rata | Puncak | Penyimpanan per tahun |
+| --- | --- | --- | --- | --- | --- |
+| Pertama | 1 juta | 10 | 116 permintaan/detik | 347 permintaan/detik | 1.825 GB |
+| Kedua | 50 juta | 20 | 11.574 permintaan/detik | 34.722 permintaan/detik | 182.500 GB |
 
 Skenario pertama masih nyaman untuk satu database yang dikelola dengan baik. Skenario kedua, dengan puncak 35 ribu permintaan per detik dan 180 terabita per tahun, jelas butuh pembagian beban dan penyimpanan terdistribusi. Angka menentukan keputusan, bukan perasaan.
 

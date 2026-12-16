@@ -15,29 +15,12 @@ Nggak ada desain yang terbaik, yang ada hanya desain yang paling cocok untuk keb
 
 Kebiasaan yang paling membantu: sebelum memutuskan, tulis dua atau tiga opsi nyata, kriteria yang penting, dan seberapa penting tiap kriteria bagi kasusmu. Matriks berbobot menjadikannya terlihat. Itu nggak membuat keputusan menjadi objektif, tapi memaksa asumsi muncul ke permukaan dan bisa diperdebatkan.
 
-```js
-function rank(options, weights) {
-  return options
-    .map((option) => ({
-      name: option.name,
-      score: Object.entries(weights).reduce((total, [criterion, weight]) => total + weight * option.scores[criterion], 0),
-    }))
-    .sort((a, b) => b.score - a.score);
-}
-
-const weights = { simplicity: 3, scale: 1, cost: 2 };
-const options = [
-  { name: 'monolit + satu database', scores: { simplicity: 5, scale: 2, cost: 5 } },
-  { name: 'layanan terpisah + antrean', scores: { simplicity: 2, scale: 5, cost: 2 } },
-];
-
-for (const row of rank(options, weights)) console.log(row.name, row.score);
-```
-
-```text
-monolit + satu database 27
-layanan terpisah + antrean 15
-```
+| Kriteria | Bobot | Monolit + satu database | Layanan terpisah + antrean |
+| --- | --- | --- | --- |
+| Kesederhanaan | 3 | 5 | 2 |
+| Skala | 1 | 2 | 5 |
+| Biaya | 2 | 5 | 2 |
+| Skor akhir | | 27 | 15 |
 
 Dengan bobot yang menekankan kesederhanaan dan biaya, monolit menang jauh. Ubah bobot skala menjadi 5 dan kesederhanaan menjadi 1, dan hasilnya berbalik. Nilai matriks ini bukan angka akhirnya, tapi percakapan yang dipicunya: kenapa skala bobotnya 5? Berapa angka bebannya? Di titik itu estimasi dari bab pertama kembali berguna.
 
