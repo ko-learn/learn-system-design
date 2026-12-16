@@ -7,6 +7,8 @@ sidebar:
 
 Database biasanya bagian pertama yang kewalahan, karena server aplikasi mudah digandakan tapi data nggak. Skala database bertahap: mulai dari yang paling murah, dan naik hanya saat angka beban memaksa.
 
+![Ilustrasi untuk bab Menskalakan Database](../../../assets/chapter-art/data-db-scaling.svg)
+
 ## Urutan yang masuk akal
 
 Tangga pertama ialah indeks dan query yang sehat. Sebelum menambah server, periksa apakah query lambat karena tabel dibaca seluruhnya. Satu indeks yang tepat bisa mempercepat seribu kali lipat tanpa menambah mesin. Tangga kedua ialah server yang lebih besar (scale up), yang sederhana dan sering cukup sampai beban cukup tinggi. Tangga ketiga ialah read replica: salinan database yang hanya melayani pembacaan, sehingga beban baca dibagi. Tangga terakhir, sharding, membagi data itu sendiri ke beberapa database. Ini yang paling rumit, jadi simpan untuk belakangan.

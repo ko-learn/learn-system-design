@@ -7,6 +7,8 @@ sidebar:
 
 Di sistem terdistribusi, layanan jarang mati dengan rapi. Yang lebih sering terjadi ialah melambat. Layanan yang lambat lebih berbahaya daripada yang mati, karena pemanggilnya menunggu, utasnya tertahan, dan kelambatan itu menjalar ke seluruh rantai.
 
+![Ilustrasi untuk bab Timeout dan Circuit Breaker](../../../assets/chapter-art/reliability-timeouts-circuit-breaker.svg)
+
 ## Timeout: jangan menunggu selamanya
 
 Setiap panggilan keluar harus punya batas waktu. Tanpa timeout, satu layanan yang nggak menjawab menahan sumber daya milik pemanggil tanpa akhir: koneksi, memori, dan utas. Dalam beberapa menit, semua sumber daya habis dan pemanggil ikut mati, padahal ia sendiri sehat.

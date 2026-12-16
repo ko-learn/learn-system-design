@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Begitu data disimpan di lebih dari satu tempat, muncul pertanyaan yang nggak ada di satu server: apakah semua salinan selalu sama? Jawaban jujurnya sering "belum, tapi sebentar lagi". Memahami celah itu membedakan sistem yang bekerja dari yang bikin kejutan.
 
+![Ilustrasi untuk bab Konsistensi Data](../../../assets/chapter-art/data-consistency.svg)
+
 ## Konsistensi kuat dan eventual
 
 Konsistensi kuat menjamin setiap pembacaan melihat penulisan terakhir. Itu nyaman, tapi mahal: penulisan harus menunggu semua salinan, dan kalau satu salinan nggak terjangkau, sistem berhenti. Konsistensi eventual melonggarkannya: penulisan segera dikonfirmasi, salinan lain menyusul beberapa saat kemudian, dan untuk sementara pembacaan bisa menemui data lama. Hampir semua sistem terdistribusi besar memakai konsistensi eventual untuk sebagian datanya, karena itu harga yang dibayar demi kecepatan dan ketersediaan.

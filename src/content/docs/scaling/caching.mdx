@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Cache menyimpan hasil yang mahal dihitung atau diambil, supaya permintaan berikutnya bisa dijawab dari tempat yang cepat. Ia alat peningkat kinerja paling efektif, dan sumber bug paling licik: data basi.
 
+![Ilustrasi untuk bab Caching](../../../assets/chapter-art/scaling-caching.svg)
+
 ## Cache-aside
 
 Pola yang paling umum disebut cache-aside. Aplikasi mengecek cache dulu. Kalau ada (hit), langsung pakai. Kalau nggak ada (miss), ambil dari database, simpan ke cache, lalu kembalikan. Aplikasi yang mengurus cache, jadi cache bisa mati tanpa merusak apa pun, hanya lebih lambat.
