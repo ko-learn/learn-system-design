@@ -17,7 +17,7 @@ Don't guess the timeout. Look at your data, take the 99th percentile of the norm
 
 ## The circuit breaker
 
-A timeout protects one call. But if the other service is really broken, more and more requests only make it worse, for that service and for you. A circuit breaker works like the fuse in your house. If there are too many failures, it cuts the line.
+A timeout protects one call. But if the other service is really broken, more and more requests only make it worse, for that service and for you. A circuit breaker has the same job as the one in your fuse box at home: if there are too many failures, it cuts the line.
 
 ![The state changes of a circuit breaker](../../../assets/diagrams/breaker-states.svg)
 

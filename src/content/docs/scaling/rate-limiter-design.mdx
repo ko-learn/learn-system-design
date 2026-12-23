@@ -13,7 +13,7 @@ At an all-you-can-eat buffet, one very hungry guest shouldn't empty the whole ta
 
 ## Token bucket
 
-The most popular way to do this is the token bucket. Imagine a bucket full of tokens. Each request takes one out. New tokens come in at a fixed speed until the bucket is full. If it's empty, the request is refused. The size of the bucket decides how many requests can come at once, and the refill speed decides the average over a longer time.
+The most popular way to do this is the token bucket. It's a bucket full of tokens. Each request takes one out. New tokens come in at a fixed speed until the bucket is full. If it's empty, the request is refused. The size of the bucket decides how many requests can come at once, and the refill speed decides the average over a longer time.
 
 ![The token bucket flow](../../../assets/diagrams/bucket-flow.svg)
 
