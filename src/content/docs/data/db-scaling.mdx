@@ -5,41 +5,44 @@ sidebar:
   order: 1
 ---
 
-The database is usually the first part to get overwhelmed, because application servers are easy to duplicate but data isn't. Scaling a database happens in steps: start with the cheapest, and move up only when the load numbers force you to.
+When a library gets too small, you first sort the shelves better, and only later do you build a second building. The database is usually the first part of a system that can't keep up. You can easily copy an application server, but you can't easily copy data. So go step by step. Start with the cheapest step, and only take the next one when the load numbers force you to.
 
 ![Illustration for the chapter Scaling the Database](../../../assets/chapter-art/data-db-scaling.svg)
 
 ## A sensible order
 
-The first rung is indexes and healthy queries. Before adding servers, check whether a query is slow because the whole table is being read. One right index can speed things up a thousand times with no extra machine. The second rung is a bigger server (scale up), which is simple and often enough until the load gets quite high. The third rung is read replicas: copies of the database that only serve reads, so the read load is shared. The last rung, sharding, splits the data itself across several databases. It is the most complicated, so save it for later.
+The first step is indexes and good queries. Before you add a server, check whether a query is slow because it reads the whole table. The right index can make it a thousand times faster, and you don't need a new machine. The second step is a bigger server (scale up). That's simple, and it's often enough until the load gets quite high. The third step is read replicas. They're copies of the database that you only read from, so the reads are spread out. The last step is sharding, where you split the data itself over several databases. It's the most complicated one, so keep it for later.
 
-Most systems read far more than they write. A split of 90 percent reads to 10 percent writes is normal. That is why replicas and caches are so effective: they absorb the reads, while writes still go to one main database.
+Most systems read much more than they write. 90 percent reads and 10 percent writes are normal. That's why replicas and caches help so much. They take the reads, and the writes still go to one main database.
 
 ## Sharding: splitting the data
 
-When one database doesn't fit or can't write fast enough, the data is split across several shards. The shard key decides which data goes to which shard. The easiest way: compute a hash of the key and take the remainder after dividing by the number of shards.
+If the data doesn't fit into one database, or if one database can't write fast enough, you split the data over several shards. The shard key decides which data goes where. The easiest way is to make a hash of the key, divide it by the number of shards, and take the remainder.
 
-For the 3,000 example users, the result is 1,018 on the first shard, 1,005 on the second, and 977 on the third.
+In the example with 3,000 users, 1,018 end up on the first shard, 1,005 on the second, and 977 on the third.
 
-The hash spreads the data almost evenly: about a thousand users on each shard, with the biggest gap under three percent. That is good. But look at what happens when you add a shard.
+The hash spreads the data almost evenly. There are about a thousand users on each shard, and even the biggest difference is under three percent. That's good. But look at what happens when you add a shard.
 
 ## The cost of adding a shard
 
-With the remainder method, going from three shards to four changes the formula, and most keys move to another shard. Moving data is expensive and risky.
+If you go from three shards to four, the remainder is different for most keys, so they have to move to another shard. Moving data is expensive, and things can go wrong.
 
-Out of the 3,000 example keys, 75 percent change shard when the number of shards goes from three to four.
+If you go from three shards to four, 75 percent of the 3,000 keys in the example have to move.
 
-Three quarters of the data has to be moved just to add one server. Consistent hashing solves this: keys and shards are both placed on a circle, and each key belongs to the nearest shard clockwise. Adding a new shard only takes a small share of keys from its neighbor, about one over the new number of shards, not three quarters.
+So you have to move three quarters of the data, just to add one server. Consistent hashing solves this. You put both the keys and the shards on a circle, and each key belongs to the next shard clockwise. A new shard then only takes a small part of the keys from its neighbor. With four shards, that's about one quarter, and not three.
 
 ## What sharding costs you
 
-Sharding takes away conveniences you used to take for granted. A query that combines data from two shards (a join) becomes hard or impossible. A transaction that crosses shards needs complicated coordination. A bad key creates a hot shard: if one user is very active and all their data sits on one shard, that shard is overwhelmed while the others sit idle. Choose a key that spreads the load evenly, and that lets the most common queries touch just one shard.
+With sharding, you lose things that were easy before. It's hard or impossible to join data from two shards in one query. A transaction over several shards needs complicated coordination. And with a bad key, you get a hot shard. Imagine one very active user with all their data on one shard. That shard has too much work, and the others have nothing to do. Choose a key that spreads the load evenly, and one where the most common queries only need a single shard.
 
-So don't split earlier than you need to. Many large systems run on one well-managed database plus replicas and a cache.
+So don't split your data earlier than you have to. Many large systems run on one database that people look after well, plus replicas and a cache.
 
 ## Summary
 
-- Climb in steps: indexes and healthy queries, a bigger server, read replicas, and only then sharding.
-- Replicas and caches absorb the read load, which is usually far bigger than the write load.
-- Sharding with the remainder method moves most keys when a shard is added. Consistent hashing minimizes that.
-- Sharding makes joins and cross-shard transactions harder, so do it only when there is no other choice.
+Go step by step: indexes and good queries, a bigger server, read replicas, and only then sharding. Replicas and caches take the reads, and there are usually many more of them than writes.
+
+If you use the remainder, most keys have to move when you add a shard. With consistent hashing, only a few of them do. Sharding makes joins and transactions over several shards harder, so only do it when there's no other way.
+
+---
+
+**Reviewer's Note:** Two details. A replica is always a little behind the main database, so users may not see what they just saved. The chapter "Data Consistency" shows you what to do about it. And with only a few shards on the circle, consistent hashing isn't even at all: one shard can get much more than the others. In real systems, each shard has many places on the circle (virtual nodes) to fix that.

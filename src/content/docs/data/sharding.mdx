@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-One database has limits: disk space, memory, and requests per second. Replicas help with reading, but all writes still go to a single machine. Sharding splits the data across several machines, each holding a part.
+A phone book in two volumes, A to L and M to Z, is a kind of sharding. One database has its limits: space on the disk, memory, and requests per second. Replicas help with the reads, but all the writes still go to one machine. With sharding, you split the data over several machines, and each one has a part of it.
 
 ![Illustration for the chapter Sharding and Data Partitioning](../../../assets/chapter-art/data-sharding.svg)
 
 ## The shard key
 
-Every row needs a rule that decides which machine stores it. That rule works on the shard key, for example the user id. Choosing the key is the most important decision, because it is hard to change later. A good key spreads data and load evenly, and matches the way the data is most often looked up.
+For every row, there must be a rule that decides which machine stores it. The rule looks at the shard key, for example the user id. Choosing this key is the most important decision, because it's hard to change it later. A good key spreads the data and the load evenly. It also fits the way in which you usually look for the data.
 
 ![The flow of choosing a shard](../../../assets/diagrams/shard-flow.svg)
 
 ## Two ways to split
 
-The first way is a hash: compute a hash of the key and take the remainder after dividing by the number of shards. The spread is usually even, but data that sits close together is scattered at random. The second way is a range: shard 1 holds ids 1 to 1000, shard 2 holds 1001 to 2000, and so on. Range searches are efficient, but the load can pile up on one shard.
+The first way is a hash. You make a hash of the key, divide it by the number of shards, and take the remainder. Usually, this spreads the data evenly, but rows that belong next to each other end up all over the place. The second way is a range. Shard 1 has the ids from 1 to 1000, shard 2 has 1001 to 2000, and so on. If you look for a range, that's fast. But the load can pile up on one shard.
 
 ```js
 function hashShard(userId, shardCount) {
@@ -42,27 +42,30 @@ hash : [ 2, 0, 1, 2, 0, 1 ]
 range: [ 2, 2, 2, 2, 2, 2 ]
 ```
 
-The six newest users spread across three shards with a hash, but all fall on shard 2 with ranges. Because new users keep arriving, the last shard takes all the new writes. That is a hot shard: one machine is overwhelmed while the others sit idle.
+With the hash, the six newest users are spread over three shards. With ranges, all of them are on shard 2. New users keep coming, so the last shard gets all the new writes. That's called a hot shard. One machine has too much work, and the others have nothing to do.
 
 ## The costs that come along
 
-Sharding solves one problem and brings several others. A query that needs data from many shards, like "all orders this month", has to be sent to every shard and then merged. Transactions across shards are hard and slow. Joins between tables that are spread out aren't simple anymore. Because of that, data that is often accessed together should sit on the same shard, for example all the orders of one user.
+Sharding solves one problem and brings you several new ones. If a query needs data from many shards, like "all orders this month", you have to ask every shard and put the answers together. Transactions over several shards are hard and slow. A join between tables on different shards isn't simple anymore. So if you often need some data together, keep it on the same shard, for example all the orders of one user.
 
 ## Changing the number of shards
 
-With a remainder hash, changing the number of shards from 3 to 4 moves almost all the data, because the results of `id % 3` and `id % 4` rarely match. The consistent hashing technique reduces that movement so that only a small share of the data moves. For that reason, many systems plan a large number of logical partitions from the start, then map them onto physical machines that can be added.
+If you use the remainder and go from 3 shards to 4, almost all the data has to move, because `id % 3` and `id % 4` rarely give the same number. With consistent hashing, only a small part of it moves. For the same reason, many systems start with a large number of logical partitions. Then they put these onto real machines, and they can add more machines later.
 
 ## Hold off as long as you can
 
-Sharding adds a lot of complexity to the application and to operations. Before using it, use up the simpler options: the right indexes, a cache, read replicas, and a bigger machine. Many systems run comfortably on one well-managed database for much longer than expected.
+Sharding makes your app and your daily work much more complicated. So try the simpler things first: the right indexes, a cache, read replicas, and a bigger machine. Many systems run fine on one database for much longer than people think, if someone looks after it well.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent proposes sharding, ask it to name the shard key, how cross-shard queries work, and the plan for adding shards. Ask whether indexes, caches, and replicas were tried and measured first.
+If an agent wants to use sharding, ask for the shard key, for how queries over several shards work, and for a plan to add shards. Also ask whether someone has already tried indexes, caches, and replicas, and measured the result.
 </Aside>
 
 ## Summary
 
-- Sharding splits data across several machines by a shard key.
-- A hash spreads evenly, a range makes range searches easy but is prone to hot shards.
-- The costs: cross-shard queries, hard transactions, and moving data when the number of shards changes.
-- Hold off on sharding until caches, indexes, and replicas are no longer enough.
+With sharding, you split the data over several machines, and the shard key decides where each row goes. A hash spreads it evenly. With a range, it's easy to look for ranges, but you can get hot shards.
+
+The price is queries over several shards, hard transactions, and moving data when you change the number of shards. So wait with sharding until caches, indexes, and replicas aren't enough anymore.
+
+---
+
+**Reviewer's Note:** "Almost all the data" is a bit too much. When you go from 3 shards to 4, about 75 percent of the keys move, as you can see in the chapter "Scaling the Database". Also, `hashShard` in the example isn't a real hash. It only takes the remainder of the id. That works for ids like 1, 2, 3, but if all your ids are even numbers, half of your shards can stay empty. For real data, put the key through a hash function first.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-There is no best design, only the design that fits a particular need best. Every choice trades something for something else: speed for consistency, simplicity for scale, cost for resilience. The most valuable skill in system design is making those trades visible.
+A sports car is fast, but you can't move a sofa with it. A van can move the sofa, but it won't win a race. There's no best design either, only one that fits your needs best. You always give up something to get something else: speed or consistency, a simple system or a big one, low cost or more safety. The most useful skill in system design is to make these trades easy to see.
 
 ![Illustration for the chapter Choosing Trade-offs on Purpose](../../../assets/chapter-art/practice-choosing-tradeoffs.svg)
 
 ## Write down the options and the criteria
 
-The most helpful habit: before deciding, write down two or three real options, the criteria that matter, and how much each criterion matters in your case. A weighted matrix makes it visible. It doesn't make the decision objective, but it forces assumptions to the surface where they can be argued about.
+One habit helps more than any other. Before you decide, write down two or three real options, the things that matter, and how much each of them matters in your case. In a table with weights, you can see all of that. It doesn't make the decision objective. But everyone can see the assumptions now, and you can talk about them.
 
 | Criterion | Weight | Monolith + one database | Separate services + queue |
 | --- | --- | --- | --- |
@@ -22,33 +22,32 @@ The most helpful habit: before deciding, write down two or three real options, t
 | Cost | 2 | 5 | 2 |
 | Final score | | 27 | 15 |
 
-With weights that stress simplicity and cost, the monolith wins by a lot. Change the weight of scale to 5 and simplicity to 1, and the result flips. The scores in this matrix aren't the final answer, but the conversation they start is: why is scale weighted 5? What is the load number? At that point the estimate from the first chapter becomes useful again.
+Here, a simple and cheap system matters most, so the monolith wins easily. Set the weight of scale to 5 and the one for simplicity to 1, and the other option wins. So the score isn't the final answer. But it makes people talk. Why does scale have a 5? What's the number for the load? Now you need the estimate from the first chapter again.
 
 ## Over-engineering
 
-A common mistake isn't picking the wrong technology, it is building for a scale that doesn't exist yet. Microservices, queues, a distributed cache, and shards for an app that serves a hundred requests a day add cost, complexity, and points of failure, with no benefit. Start simple, measure, then add complexity when the numbers ask for it. A simple design is easier to move to a complex one than the other way around.
+Usually, the mistake isn't the wrong technology. People build for a size that they don't have yet. If your app gets a hundred requests a day, you don't need microservices, queues, a distributed cache, and shards. They cost money, they make everything harder, and there are more things that can break, but you get nothing for it. Start simple, measure, and only add something when the numbers tell you to. It's also easier to go from a simple design to a complex one than the other way round.
 
-Signs of over-engineering: a component whose reason you can't explain with one number, technology chosen because it is popular, and planning for "what if we get as big as company X" for a product that doesn't have a hundred users yet.
+How do you notice that you're building too much? Maybe there's a component, and you can't give a single number as a reason for it. Maybe someone chose a technology because it's popular. Or people plan for "what if we get as big as company X", but the product doesn't even have a hundred users.
 
 ## Questions for an architecture proposal
 
-These questions are useful for judging any design, including proposals from an AI agent:
+With these questions, you can judge any design, also one from an AI agent:
 
-- What load is assumed, and where does the number come from?
+- What load do you assume, and where does the number come from?
 - What happens when each component dies?
-- What are we trading with this choice, and does it fit the need?
-- What is the simplest version that still meets the need, and why isn't it enough?
-- How will we know this design is in trouble before users tell us?
+- What do you give up with this choice, and does that fit what you need?
+- What's the simplest version that does the job, and why isn't it enough?
+- How will you know that the design has a problem before users tell you?
 
-The last question is often skipped. A design with no way to measure its health is a design waiting for a surprise.
+People often skip the last question. But if you can't measure how healthy your system is, you'll get a bad surprise one day.
 
 <Aside type="tip" title="If an AI agent does the work">
-Agents tend to propose architectures that look complete and modern. Ask it to write three options with the trade-offs in writing, including the simplest option, then choose yourself. If it only gives one design with no alternatives, ask for the alternatives.
+Agents like to suggest architectures that look complete and modern. Ask for three options, with what you gain and what you lose in each one written down. One of them must be the simplest option. Then you choose. If you only get one design, ask for others.
 </Aside>
 
 ## Summary
 
-- Every design choice trades something. Write down the options, criteria, and weights so the assumptions are visible.
-- A weighted matrix starts a useful conversation, it doesn't give an objective answer.
-- Over-engineering, building for a scale that doesn't exist yet, adds cost with no benefit.
-- Ask about load, failure, trade-offs, a simple alternative, and monitoring for every architecture proposal.
+With every choice, you give up something. Write down the options, what matters to you, and the weights, so everyone can see your assumptions. The table doesn't give you an objective answer, but it starts a useful talk.
+
+If you build for a size that you don't have yet, it only costs you, and you get nothing back. For every design, ask about the load, the failures, what you give up, a simpler option, and how you'll watch it.

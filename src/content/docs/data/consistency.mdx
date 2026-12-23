@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Once data is stored in more than one place, a question appears that doesn't exist on a single server: are all the copies always the same? The honest answer is often "not yet, but soon". Understanding that gap is what separates a system that works from one that surprises you.
+You tell a secret to one friend, and an hour later, all of your friends know it. In between, some know it and some don't. With data in more than one place, it's the same. On a single server, you never have to ask whether all the copies are equal. With several, the honest answer is often "not yet, but soon". If you know about this gap, your system won't surprise you.
 
 ![Illustration for the chapter Data Consistency](../../../assets/chapter-art/data-consistency.svg)
 
 ## Strong and eventual consistency
 
-Strong consistency guarantees every read sees the latest write. That is comfortable, but expensive: a write has to wait for all the copies, and if one copy can't be reached, the system stops. Eventual consistency loosens that: a write is confirmed right away, the other copies catch up a little later, and for a while a read can run into old data. Almost every large distributed system uses eventual consistency for some of its data, because that is the price paid for speed and availability.
+With strong consistency, every read sees the latest write. That's comfortable but expensive. A write has to wait for all the copies, and if one of them can't be reached, the system stops. Eventual consistency is more relaxed. The write is confirmed right away, and the other copies get it a little later. So for a short time, you may read old data. Almost every large system uses eventual consistency for some of its data. It's the price for being fast and available.
 
-The CAP theorem sums it up: when the network is cut (a partition), you have to choose between consistency and availability. You can't have both. That choice isn't purely technical, it is a business decision: a bank balance should refuse a transaction rather than be wrong, but the like count on social media can lag a few seconds.
+The CAP theorem sums this up. If the network is cut in two (a partition), you have to choose between consistency and availability, because you can't have both. This isn't only a technical question. It's about your business. A bank should refuse a transaction before it shows a wrong balance. But if the number of likes on social media is a few seconds old, nobody gets hurt.
 
 ## A replica that lags behind
 
-The table below models one main database (the leader) and one copy (the follower) that receives updates with a delay of two steps.
+In the table below, there's one main database (the leader) and one copy (the follower). The copy gets every update two steps later.
 
 | Time | Leader | Follower | Read from the follower |
 | --- | --- | --- | --- |
@@ -27,15 +27,15 @@ The table below models one main database (the leader) and one copy (the follower
 | t1 | profile = new name | not there yet | empty |
 | t2 | profile = new name | profile = new name | new name |
 
-A user saves their profile, reloads the page, and sees the old name, because the read was served by a follower that hasn't caught up. From the user's side, the change is gone.
+A user saves their profile, reloads the page, and sees the old name. The read went to a follower that didn't have the update yet. For the user, it looks as if the change is gone.
 
 ## Keeping read-your-writes
 
-The complaint above has a name: a read-your-writes violation, where users don't see their own write. The usual remedy is to send that user's reads to the leader for a short time after they write, for example a few seconds, and let other reads keep going to the followers. Another way: store the version number of the user's last write, and refuse to read from a follower with an older version.
+This problem has a name. It breaks read-your-writes, because users don't see what they just wrote themselves. Usually, you send all the reads of that user to the leader for a short time after they write, for example a few seconds. All the other reads still go to the followers. There's also another way. You store the version number of the user's last write, and you don't read from a follower that has an older version.
 
 ## Quorum
 
-For systems with no single leader, a quorum gives a compromise you can tune. Data is stored in N copies. A write counts as successful once W copies confirm it, and a read asks R copies and uses the newest one. As long as R + W is greater than N, every read is sure to touch at least one copy that has the latest write.
+Some systems have no single leader. There, a quorum lets you choose how much you want of both. The data is stored in N copies. A write is successful when W copies confirm it. A read asks R copies and takes the newest answer. If R + W is greater than N, every read meets at least one copy with the latest write.
 
 | N | W | R | Is R + W greater than N? | Is the read sure to be the newest? |
 | --- | --- | --- | --- | --- |
@@ -43,15 +43,18 @@ For systems with no single leader, a quorum gives a compromise you can tune. Dat
 | 3 | 1 | 1 | 2 > 3, no | no |
 | 3 | 3 | 1 | 4 > 3, yes | yes |
 
-W=2 and R=2 balance the two. W=3 and R=1 makes reads fast but writes fail if one copy is down. These numbers are dials you turn to fit your needs.
+W=2 and R=2 is a good balance. With W=3 and R=1, reads are fast, but writes fail as soon as one copy is down. Think of these numbers as knobs that you turn until they fit your needs.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent adds a replica or a read cache, ask: what does the user see right after saving something? Ask for a test that writes and then reads right away, and watch whether the result can be stale.
+If an agent adds a replica or a cache for reads, ask what the user sees right after they save something. Ask for a test that writes and then reads right away, and look whether the result can be old.
 </Aside>
 
 ## Summary
 
-- Strong consistency guarantees reads see the latest write, but it is expensive. Eventual consistency is faster and more available, with the risk of temporarily stale data.
-- In a network partition, you choose consistency or availability. The choice depends on the business.
-- A read-your-writes violation is fixed by reading from the leader for a short time after writing.
-- A quorum with R + W greater than N guarantees reads touch the newest copy.
+With strong consistency, a read always sees the latest write, but it's expensive. Eventual consistency is faster and more available, but for a short time, the data can be old. If the network is cut, you have to choose between consistency and availability, and that depends on your business.
+
+If users don't see their own changes, read from the leader for a short time after they write. And with a quorum where R + W is greater than N, a read always meets the newest copy.
+
+---
+
+**Reviewer's Note:** The chapter says that a strongly consistent write has to wait for all the copies. That's only one way to do it. Systems with a consensus protocol like Raft or Paxos wait for a majority. So with three copies, one can be down, and the system still works and is still strongly consistent. Also, R + W greater than N isn't a full guarantee by itself. If two writes happen at the same time, or a write only reaches some of the copies, the system needs extra rules to decide which value is right.

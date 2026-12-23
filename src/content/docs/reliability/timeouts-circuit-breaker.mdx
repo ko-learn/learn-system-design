@@ -5,25 +5,25 @@ sidebar:
   order: 1
 ---
 
-In distributed systems, services rarely die cleanly. What happens more often is that they slow down. A slow service is more dangerous than a dead one, because its callers wait, their threads get held, and the slowness spreads down the whole chain.
+If a friend says "I can't come", you make other plans. If they say "I'm almost there" for three hours, your evening is gone. In a system with many services, it's similar. A service rarely dies cleanly. Much more often, it just gets slow. That's worse than a dead one, because everyone who calls it has to wait. Their threads are blocked, and the whole chain gets slow.
 
 ![Illustration for the chapter Timeouts and Circuit Breakers](../../../assets/chapter-art/reliability-timeouts-circuit-breaker.svg)
 
 ## Timeouts: don't wait forever
 
-Every outgoing call must have a time limit. Without a timeout, one service that doesn't answer holds the caller's resources without end: connections, memory, and threads. Within minutes, all the resources are gone and the caller dies too, even though it was healthy itself.
+Every call that you make to another service needs a time limit. Without a timeout, one service that doesn't answer can hold on to your connections, your memory, and your threads forever. After a few minutes, you have nothing left, and your service dies too, even though there was nothing wrong with it.
 
-Choose a timeout from data, not a guess: look at the 99th percentile of normal latency, then add a little room above it. A timeout that is too loose protects nothing, and one that is too tight makes healthy calls fail for no reason. In Node.js, `AbortSignal.timeout(ms)` can be passed to `fetch` to cancel a call that goes over the limit.
+Don't guess the timeout. Look at your data, take the 99th percentile of the normal latency, and add a little. If the timeout is too long, it doesn't protect you. If it's too short, healthy calls fail for no reason. In Node.js, you can give `AbortSignal.timeout(ms)` to `fetch`, and a call that takes too long is cancelled.
 
 ## The circuit breaker
 
-A timeout protects one call. But if the service being called really is broken, sending request after request only makes things worse, for it and for you. A circuit breaker, like an electrical fuse, cuts the flow when there are too many failures.
+A timeout protects one call. But if the other service is really broken, more and more requests only make it worse, for that service and for you. A circuit breaker works like the fuse in your house. If there are too many failures, it cuts the line.
 
 ![The state changes of a circuit breaker](../../../assets/diagrams/breaker-states.svg)
 
-It has three states. Closed: every request goes through. After several failures in a row, it moves to open: requests are rejected right away without contacting the service, so the caller fails fast and the sick service is given time to recover. After a pause, it enters half-open: one trial request is let through. If it succeeds, it goes back to closed. If it fails, it goes back to open.
+It has three states. When it's closed, every request goes through. After several failures in a row, it's open. Then it refuses requests right away and doesn't call the service at all. So the caller fails fast, and the sick service has time to get better. After a pause, it's half-open and lets one request through as a test. If that works, it goes back to closed. If not, it goes back to open.
 
-An example with a limit of two failures in a row and a wait time of ten time units:
+In this example, two failures in a row are the limit, and it waits ten units of time:
 
 | Time | Service | Result | State afterward |
 | --- | --- | --- | --- |
@@ -34,17 +34,20 @@ An example with a limit of two failures in a row and a wait time of ten time uni
 | 11 | recovered | ok | closed |
 | 12 | recovered | ok | closed |
 
-The first two failures open the fuse. At t=2 and t=5 requests are rejected instantly without touching the service. After the wait time of ten time units, the trial at t=11 succeeds and the fuse closes again.
+The first two failures open the breaker. At t=2 and t=5, it refuses the requests right away and doesn't call the service. After ten units of time, the test at t=11 works, and the breaker is closed again.
 
 ## What to do when rejected
 
-A circuit breaker is only useful if the caller has a plan for a fast rejection. A few choices: return data from a slightly stale cache, show part of the page without the broken feature, or give the user an honest message. This is called graceful degradation: the system keeps serving what it can. A product recommendation service that is down shouldn't make a payment fail.
+A circuit breaker only helps if the caller has a plan for the moment when it's refused. You could use data from the cache that's a little old. You could show the page without the broken part. Or you could honestly tell the user what's wrong. That's called graceful degradation: the system still does what it can. If the service for product recommendations is down, people should still be able to pay.
 
-Pair the breaker with controlled retries. Aggressive retries against a service that is collapsing add load at the moment it is weakest, and the breaker cuts that loop.
+Use the breaker together with careful retries. If a service is already falling down and you keep trying again and again, you add load at the worst moment. The breaker stops that.
 
 ## Summary
 
-- Every outgoing call needs a timeout, chosen from real latency data.
-- A circuit breaker moves between closed, open, and half-open to give a sick service time to recover.
-- When rejected fast, the caller needs a plan: a cache, a feature switched off, or an honest message.
-- A slowing service is more dangerous than a dead one, because the slowness spreads to its callers.
+Every call to another service needs a timeout, and you choose it from real latency data. A circuit breaker moves between closed, open, and half-open, so a sick service has time to get better.
+
+If a call is refused, the caller needs a plan: a cache, a page without that feature, or an honest message. And remember that a slow service is more dangerous than a dead one, because everyone who calls it gets slow too.
+
+---
+
+**Reviewer's Note:** A timeout only tells you that you stopped waiting. It doesn't tell you that nothing happened. The other service may still finish the work. If a payment times out and you simply send it again, the customer may pay twice. So for calls that change something, send an idempotency key, or ask for the status before you try again.

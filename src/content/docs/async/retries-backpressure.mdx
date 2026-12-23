@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A queue absorbs spikes, but it isn't magic. If requests keep arriving faster than they can be handled, the queue keeps growing until memory runs out or users wait so long that the answer is useless. A healthy system knows when to say "enough".
+If the kitchen of a restaurant is full, a good waiter doesn't take a hundred more orders. They tell the new guests that it will take a while, or that there's no table left. A queue helps when there's suddenly a lot of work, but it can't do magic. If requests always come in faster than you can handle them, the queue grows until the memory is full, or until users wait so long that the answer is useless. A healthy system knows when to say "enough".
 
 ![Illustration for the chapter Backpressure and Load Shedding](../../../assets/chapter-art/async-retries-backpressure.svg)
 
 ## An unbounded queue is a time bomb
 
-The table below models a producer sending five jobs per second and a consumer that can only handle three. The difference piles up.
+In the table below, a producer sends five jobs per second, but the consumer can only do three. The rest piles up.
 
 | Second | In | Processed | Queue depth |
 | --- | --- | --- | --- |
@@ -25,33 +25,32 @@ The table below models a producer sending five jobs per second and a consumer th
 
 The last job waits about 3 seconds.
 
-After five seconds, ten jobs are waiting and the last one waits three seconds. If this goes on for hours, the queue balloons and the wait time creeps up without limit. The system is "still alive" but really failing: every answer arrives late.
+After five seconds, ten jobs are waiting, and the last one waits three seconds. If this goes on for hours, the queue gets huge, and the wait gets longer and longer. The system looks "still alive", but in fact it's failing, because every answer comes too late.
 
 ## Limit the queue and refuse the excess
 
-The first fix: give the queue a maximum size. When it is full, refuse new work clearly, for example with a 503 or 429 reply. Refusing some work is better than accepting all of it and answering all of it late. Dropping load on purpose like this is called load shedding.
+First, give the queue a maximum size. When it's full, refuse new work with a clear answer, for example 503 or 429. It's better to refuse some of the work than to take all of it and be late with everything. When you drop work on purpose like this, it's called load shedding.
 
-With a queue limit of four, out of ten jobs that arrive, four are accepted and six are refused.
+Say the queue has a limit of four, and ten jobs come in. Then four are accepted, and six are refused.
 
-The accepted work finishes with a bounded wait. The refused work is told right now, so the client can try again later or tell the user.
+For the jobs that you accept, the wait can't get longer than a certain time. For the others, the client knows it right now. So it can try again later or tell the user.
 
 ## Backpressure: pushing back on the producer
 
-Refusing is the blunt way. The gentler way is backpressure, where the consumer signals the producer to slow down. A familiar example: streams in Node.js. When the receiver isn't ready, `write()` returns `false`, and a well-behaved writer stops until it gets the `drain` signal. In a message queue, the equivalent is limiting how many messages a worker takes at once, and in an API it is replying with 429 and `Retry-After`.
+Refusing is the hard way. Backpressure is softer: the consumer tells the producer to slow down. You may know this from streams in Node.js. If the receiver isn't ready, `write()` returns `false`, and a good writer stops until it gets the signal `drain`. With a message queue, you limit how many messages a worker takes at once. And an API answers with 429 and `Retry-After`.
 
-The point is that pressure must flow backward along the whole chain. If only one layer sets a limit, the layer in front of it still piles up work.
+The pressure must go back through the whole chain. If only one layer has a limit, the work just piles up in the layer in front of it.
 
 ## Prioritize what matters
 
-When you have to drop work, don't drop at random. Decide what keeps being served: payments matter more than statistics, paying users matter more than anonymous ones, and reads are cheaper to refuse than writes. Separate queues for different classes so a spike in one class doesn't choke the others.
+If you have to drop work, don't do it at random. Decide what still gets served. Payments matter more than statistics, and customers who pay matter more than anonymous visitors. It's also less bad to refuse a read than a write. Use separate queues for different kinds of work, so too much of one kind doesn't block the others.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent designs a queue or workers, check three numbers in the design: the maximum queue size, the wait timeout, and what happens when the queue is full. If any of them is missing, ask it to add them before the code counts as done.
+When an agent designs a queue or workers, look for three numbers: the maximum size of the queue, how long a job may wait, and what happens when the queue is full. If one of them is missing, ask the agent to add it before you call the code done.
 </Aside>
 
 ## Summary
 
-- An unbounded queue piles up when producers are faster than consumers, and answers arrive later and later.
-- Limit the queue and refuse excess work clearly (load shedding).
-- Backpressure makes the consumer push back on the producer, and the pressure must flow along the whole chain.
-- Set priorities and separate queues per class so the important work keeps being served.
+If producers are faster than consumers, a queue without a limit grows, and the answers come later and later. So limit the queue, and refuse the extra work with a clear answer (load shedding).
+
+With backpressure, the consumer slows down the producer, and that must work through the whole chain. Decide what matters most, and use separate queues, so the important work still gets done.

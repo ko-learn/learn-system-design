@@ -5,25 +5,25 @@ sidebar:
   order: 2
 ---
 
-Almost every web system is put together from the same few blocks. Good design isn't about finding new blocks, it is about choosing which blocks are needed and arranging them to fit the load.
+With a box of toy bricks, you can build a house or a ship from the same pieces. It's similar with web systems. Almost all of them are made of the same few blocks. For a good design, you don't have to invent new blocks. You choose the ones that you need and put them together in a way that fits your load.
 
 ![Illustration for the chapter Building Blocks of a Web System](../../../assets/chapter-art/getting-started-building-blocks.svg)
 
 ## The main blocks
 
-A request usually travels like this. DNS turns the site name into an address. A CDN (content delivery network) serves static files from a server close to the user. A load balancer spreads dynamic requests across several application servers. The application server runs the logic. A cache keeps frequently requested results in memory. A database stores durable data. A queue holds work that can be finished later, and object storage keeps big files like images.
+This is how a request usually travels. DNS turns the name of the site into an address. A CDN (content delivery network) sends static files from a server that's close to the user. A load balancer spreads the dynamic requests over several application servers, and your logic runs there. A cache keeps results in memory if people ask for them often. A database stores the data that must last. A queue holds work that you can finish later, and big files like images go into object storage.
 
 ![The path of a request from the user to the database](../../../assets/diagrams/request-path.svg)
 
-Not every system needs all of them. A small site can run on one server and one database. Every block you add is one more thing that can break, needs monitoring, and has to be learned by the team. Add a block when the load numbers ask for it.
+Not every system needs all of them. For a small site, one server and one database are enough. Every block that you add can break, you have to watch it, and your team has to learn it. So add a block when the load numbers tell you that you need it.
 
 ## Stateless and stateful
 
-The most important divide between blocks is whether they keep state. Application servers should be stateless: they keep nothing belonging to a user in their own memory, so the next request can be served by any server. State, like sessions and user data, lives in blocks designed to hold it: the database and the cache. A stateless server is easy to duplicate, replace, and restart without hurting anyone.
+The biggest difference between blocks is whether they remember something. Application servers should be stateless. They keep nothing about a user in their own memory, so any server can answer the next request. State, like sessions and user data, belongs in blocks that are made for it: the database and the cache. You can easily copy, replace, or restart a stateless server, and nobody notices.
 
 ## Tracing latency
 
-Every block adds time. The table below adds up the latency of a request's journey, with and without a cache. The numbers are made up but the proportions are realistic.
+Every block takes some time. The table below adds up the latency of one request, with and without a cache. The numbers are made up, but the sizes are realistic.
 
 | Step | Time | Cache hit | Cache miss |
 | --- | --- | --- | --- |
@@ -34,17 +34,16 @@ Every block adds time. The table below adds up the latency of a request's journe
 | Database | 30 ms | no | yes |
 | Total | | 27 ms | 57 ms |
 
-The cache saves the whole trip to the database, which is more than half of the total time. Notice too that DNS takes more time than the application logic. That is why clients reuse connections and keep DNS results.
+The cache saves you the whole trip to the database, and that's more than half of the total time. Also look at DNS. It takes longer than the logic of your app. That's why clients use a connection again and again, and why they remember DNS results.
 
 ## How blocks fill in for each other
 
-Pairs of blocks that often appear together: a load balancer with several stateless servers so capacity can be added and one dead server doesn't take the service down. A cache in front of the database so popular data doesn't press on the storage. A queue between the web layer and heavy work, like sending email or building reports, so users don't wait for a long process. The next chapters cover each of those pairs with a simulation.
+You'll often see some blocks together. With a load balancer and several stateless servers, you can add more servers when you need them, and the service keeps running if one of them dies. With a cache in front of the database, popular data doesn't put pressure on the storage. And with a queue between the web servers and heavy work, like sending email or making reports, users don't have to wait. The next chapters show you each of these pairs with a simulation.
 
-One good habit when drawing an architecture: for every box, write down the answers to two questions. What happens if this box dies? And what happens if the load is ten times higher? If the answer is "everything stops" for a box that exists only once, you have found a single point of failure.
+Here's a good habit for when you draw an architecture. For every box, write down two answers. What happens if this box dies? And what happens if the load is ten times higher? If the answer is "everything stops", and you only have one of that box, you've found a single point of failure.
 
 ## Summary
 
-- Common blocks: DNS, CDN, load balancer, application server, cache, database, queue, and object storage.
-- Add a block only when the load numbers ask for it, because each block adds risk and upkeep cost.
-- Application servers should be stateless. State lives in the database and the cache.
-- Every block adds latency, and a cache saves the most expensive trip, to the database.
+The usual blocks are DNS, CDN, load balancer, application server, cache, database, queue, and object storage. Only add a block when the load numbers tell you to, because each one brings risk and work.
+
+Keep your application servers stateless, and put the state into the database and the cache. Every block adds latency, and a cache saves you the most expensive trip, the one to the database.

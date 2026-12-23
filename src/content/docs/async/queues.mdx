@@ -5,23 +5,23 @@ sidebar:
   order: 1
 ---
 
-Not all work has to finish before the user gets an answer. Sending a confirmation email, making a thumbnail, or computing a report can be done later. A queue separates whoever asks for the work from whoever does it.
+In a busy café, you order at the counter, you get a number, and the barista makes your coffee when it's your turn. You don't have to finish all the work before you answer a user. You can send an email, make a thumbnail, or work out a report later. With a queue, the part that asks for the work is separate from the part that does it.
 
 ![Illustration for the chapter Message Queues](../../../assets/chapter-art/async-queues.svg)
 
 ## Why a queue
 
-Without a queue, the web server does everything itself: the user waits until the email is sent, and if the email service is slow, the whole request is slow. With a queue, the server just puts a "send email to Ani" message in it and answers right away. A separate worker takes the message and does it at its own pace. There are three benefits: the user gets a fast answer, load spikes are absorbed by the queue instead of knocking the system over, and producers and consumers can be scaled on their own.
+Without a queue, the web server does everything itself. The user waits until the email is sent, and if the email service is slow, the whole request is slow. With a queue, the server only puts in a message, "send email to Ani", and answers right away. A separate worker takes the message and does the work at its own speed. That helps in three ways. The user gets a fast answer. If there's suddenly a lot of work, it waits in the queue and doesn't knock over your system. And you can add more producers or more consumers, whichever you need.
 
 ![The flow of messages through a queue](../../../assets/diagrams/queue-flow.svg)
 
-The price: the work finishes later, so order and success aren't visible right away. You need a way to monitor the queue and handle failures.
+There's a price. The work is finished later, so you don't see right away whether it worked, or in which order. You need a way to watch the queue and to handle failures.
 
 ## At-least-once delivery
 
-Most queues guarantee that a message is delivered at least once. A worker takes a message, does the work, then confirms (ack). If the worker dies before the ack, the queue treats the message as not done and sends it again. This guarantee is safe from loss, but it means a message can be processed more than once.
+Most queues promise to deliver a message at least once. A worker takes a message, does the work, and confirms it (ack). If the worker dies before the ack, the queue thinks that nobody did the work and sends the message again. So no message gets lost, but a message can be processed more than once.
 
-The table below shows three messages, with message 2 always failing. After three failures, the message is moved to a dead-letter queue, a place that keeps problem messages for a human to inspect.
+In the table below, there are three messages, and message 2 always fails. After three failures, it goes to a dead-letter queue. That's a place for problem messages, where a person can look at them.
 
 | Message | Attempts | Result |
 | --- | --- | --- |
@@ -29,11 +29,11 @@ The table below shows three messages, with message 2 always failing. After three
 | 2 | 3, always fails | moved to the dead-letter queue |
 | 3 | 1 | done |
 
-Message 2 always fails. Without a limit on attempts and a dead-letter queue, it would go around forever and eat up the workers' capacity. A message like that is called a poison message.
+Message 2 fails every time. Without a limit and a dead-letter queue, it would go round and round forever and keep your workers busy. A message like this is called a poison message.
 
 ## Work must be idempotent
 
-Because a message can arrive more than once, the work behind a queue must be safe to repeat. The simple way: keep the ids of messages already handled, and skip the ones you have seen.
+A message can come more than once, so the work must be safe to repeat. That's called idempotent. A simple way is to remember the ids of the messages that you've already handled, and to skip them when you see them again.
 
 ```js
 const processed = new Set();
@@ -55,15 +55,18 @@ console.log(sent);
 [ 'email to ani', 'email to budi' ]
 ```
 
-The message `m1` arrives twice, but Ani only gets one email. Without that check, a double send is only a matter of time.
+The message `m1` comes twice, but Ani only gets one email. Without that check, sooner or later, someone gets the same email twice.
 
 ## Order and monitoring
 
-Don't count on order unless your queue guarantees it, and usually that guarantee only holds per key or per partition. Watch three things: the queue depth, the age of the oldest message, and the number of items in the dead-letter queue. A queue that keeps getting longer means the workers are losing the race to the producers.
+Don't trust the order of the messages, unless your queue promises it. And if it does, that's usually only for one key or one partition. Watch three things: how many messages are in the queue, how old the oldest one is, and how many are in the dead-letter queue. If the queue gets longer and longer, your workers are too slow for your producers.
 
 ## Summary
 
-- A queue separates producers from consumers, absorbs spikes, and makes answers to users fast.
-- At-least-once delivery means a message can be processed more than once, so the work must be idempotent.
-- Limit the number of attempts and move problem messages to a dead-letter queue.
-- Watch the queue depth, the age of the oldest message, and the dead-letter contents.
+A queue puts the producers and the consumers apart. It holds the work when there's suddenly a lot of it, and users get a fast answer. With at-least-once delivery, a message can be processed more than once, so the work must be idempotent.
+
+Limit the number of attempts, and put problem messages into a dead-letter queue. Watch the length of the queue, the age of the oldest message, and what's in the dead-letter queue.
+
+---
+
+**Reviewer's Note:** The `Set` in the example shows the idea, but it isn't enough for a real worker. It's gone after a restart, and other workers can't see it. Keep the ids in the database, in a column with `UNIQUE`. There's also a small gap: if the worker dies after it sends the email and before it stores the id, the email goes out twice. You can't close this gap completely with an email. If the other service takes an idempotency key, like many payment services do, send the id of the message with it.

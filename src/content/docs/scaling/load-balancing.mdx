@@ -5,44 +5,47 @@ sidebar:
   order: 1
 ---
 
-One server has a limit. When the load goes past it, you have two choices: a bigger server, or more servers. The second choice needs a load balancer, a splitter that stands in front and decides where the next request goes.
+In a supermarket with ten open checkouts, it helps if someone tells you which line to join. One server can only do so much. If the load gets bigger than that, you have two choices: a bigger server, or more servers. With more servers, you need a load balancer. It stands in front and decides which server gets the next request.
 
 ![Illustration for the chapter Load Balancing](../../../assets/chapter-art/scaling-load-balancing.svg)
 
 ## Round robin
 
-The simplest strategy is taking turns: the first request goes to server A, the second to B, the third to C, then back to A. The split is fair if all requests weigh the same and all servers are equally strong.
+The simplest way is to take turns. The first request goes to server A, the second to B, the third to C, and then it's A again. That's called round robin, and it's fair if all the requests are equally heavy and all the servers are equally strong.
 
-Nine requests split across three servers give A 3, B 3, and C 3.
+If you split nine requests over three servers like that, A gets 3, B gets 3, and C gets 3.
 
 ## The problem when durations differ
 
-In practice, requests don't weigh the same. One request builds a report for two seconds, another just reads one row. Round robin doesn't care: it keeps taking turns even when one server is clogged. The example below compares it with least connections, which sends the request to the server with the least work.
+In real life, requests aren't equally heavy. One makes a report and takes two seconds, and another one just reads a row. Round robin doesn't care. It goes on taking turns, even if one server is already full of work. The example below compares it with least connections, which sends the request to the server with the least work.
 
-Nine requests with durations 10, 1, 1, 10, 1, 1, 10, 1, 1 time units split across three servers:
+Nine requests take 10, 1, 1, 10, 1, 1, 10, 1, 1 units of time, and there are three servers:
 
 | Strategy | Server A | Server B | Server C |
 | --- | --- | --- | --- |
 | Round robin | 30 | 3 | 3 |
 | Least loaded | 12 | 11 | 13 |
 
-Round robin stacks all the heavy requests on the first server: a load of 30 against 3. Least loaded evens it out to a range of 11 to 13 on each server. The difference is big, and it is caused entirely by the variation in duration, not by the number of requests.
+With round robin, all the heavy requests go to the first server, so it has a load of 30, and the others have 3. With least loaded, each server has between 11 and 13. That's a big difference. Both times, there are nine requests, and only the time that they take makes the difference.
 
-Least connections doesn't always win. It needs a count of active connections, and many connections don't necessarily mean a heavy load. For requests whose duration is nearly uniform, plain round robin is enough.
+Least connections isn't always better. The load balancer has to count the active connections, and many connections don't always mean a lot of work. If all your requests take about the same time, simple round robin is enough.
 
 ## Hashing for stickiness
 
-Sometimes requests from the same user must land on the same server, for example because the server keeps a local cache or session. The load balancer computes a hash of the user id or the IP address and picks the server from the result. This is called a sticky session. The risk: if that server dies, every user tied to it loses their state. That is one more reason servers should be stateless.
+Sometimes all the requests of a user must go to the same server, for example because that server has a local cache or a session. Then the load balancer makes a hash from the user id or the IP address, and the result decides which server it is. This is called a sticky session. The danger is that if this server dies, all of its users lose their state. That's one more reason to keep your servers stateless.
 
 ## Health checks
 
-A load balancer has to stop sending requests to a sick server. It checks health regularly, for example by calling `/health` every few seconds, and takes a server that fails several times in a row out of the rotation. After the server recovers and passes the check, it is put back. Make sure the health endpoint checks something meaningful, such as the database connection, but not so heavy that the check itself becomes a load.
+A load balancer must stop sending requests to a server that's sick. So it checks them regularly, for example by calling `/health` every few seconds. If a server fails several times in a row, it gets no more requests. When it's healthy again and passes the check, it comes back. Make sure that the check looks at something that matters, like the connection to the database. But it shouldn't be so heavy that the check itself becomes a load.
 
-The load balancer itself can be a single point of failure. That is why in production it is usually run as a pair, or a managed service that is already redundant is used.
+The load balancer can also be a single point of failure. So in production, people usually run two of them, or they use a managed service that already has a spare one.
 
 ## Summary
 
-- A load balancer spreads requests across several servers and adds capacity and resilience.
-- Round robin is enough for uniform requests. Least connections is better when durations vary.
-- Hashing ties a user to one server, but adds the risk of losing state when that server dies.
-- Health checks take sick servers out of rotation, and the load balancer itself needs to be made redundant.
+A load balancer spreads requests over several servers. So you can handle more, and the service survives when one server dies. Round robin is enough if all requests are about the same. If some take much longer, least connections is better.
+
+With hashing, a user always gets the same server, but their state may be lost if it dies. Health checks keep sick servers out. And you need more than one load balancer, too.
+
+---
+
+**Reviewer's Note:** Be careful with a health check that tests the database. If the database has a short problem, all the servers fail the check at the same moment, the load balancer takes all of them out, and a small problem becomes a full outage. Many teams have a simple check for the load balancer ("is this process alive and ready?") and watch the database separately. Also, the row "Least loaded" in the table knows how long each request takes. A real load balancer doesn't know that. It can only count open connections, so its result is usually less even.

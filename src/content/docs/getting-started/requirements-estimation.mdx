@@ -7,24 +7,24 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The most expensive mistake in system design happens before a single box is drawn: designing for the wrong problem. Two early steps, digging out the requirements and roughly counting the load, decide whether one server is enough or whether you really need a hundred.
+Before you rent a hall for a party, you ask how many people are coming. In system design, the most expensive mistake also happens before you draw the first box: you design for the wrong problem. So there are two steps at the start. You find out what people really need, and you roughly count the load. After that, you know whether one server is enough or whether you really need a hundred.
 
 ![Illustration for the chapter Requirements and Load Estimation](../../../assets/chapter-art/getting-started-requirements-estimation.svg)
 
 ## Functional and non-functional requirements
 
-Functional requirements answer "what does the system do": users can shorten a link, open a short link, and see click statistics. Non-functional requirements answer "how well": how many users, how fast, how often it may be down, how long data is kept. This second part is what shapes the architecture. A link shortener for a hundred users and one for a hundred million users have the same functions, but completely different designs.
+Functional requirements tell you what the system does. Users can make a link shorter, open a short link, and see how many people clicked it. Non-functional requirements tell you how well it must do that: how many users there are, how fast it must be, how often it may be down, and how long you keep the data. This second part shapes the architecture. A link shortener for a hundred users and one for a hundred million users do the same thing, but their designs are completely different.
 
-Before designing, ask these questions and write down the answers:
+Before you design anything, ask these questions and write down the answers:
 
-- How many daily active users are there, and how fast is that number growing?
-- Is the load mostly reads or writes?
-- How slow is still acceptable, and how many failures are allowed in a month?
-- Which data must never be lost, and which can be rebuilt?
+- How many people use it every day, and how fast is that number growing?
+- Do they mostly read or mostly write?
+- How slow is still okay, and how many failures are allowed in a month?
+- Which data must you never lose, and which data can you build again?
 
 ## Rough counting
 
-An estimate doesn't need to be precise, only right in order of magnitude. The goal is to tell "hundreds of requests per second" from "hundreds of thousands". Start from the number of users, multiply by the actions per user, and divide by the number of seconds in a day. A day has 86,400 seconds, and rounding it to 100 thousand is often enough for mental math.
+An estimate doesn't have to be exact. You only want to know whether it's hundreds of requests per second or hundreds of thousands. Start with the number of users, multiply it by the actions per user, and divide by the seconds in a day. A day has 86,400 seconds. If you work it out in your head, 100 thousand is often close enough.
 
 ```js
 const rps = 1_000_000 / 86400;
@@ -35,28 +35,31 @@ console.log(rps.toFixed(1));
 11.6
 ```
 
-A million requests a day turns out to be only about 12 requests per second. That number often surprises people: a system that sounds big, once counted, can sometimes be served by one ordinary server.
+So a million requests a day are only about 12 requests per second. Many people don't expect that. A system can sound big, but when you count, one normal server is sometimes enough.
 
-Load isn't even across the day, so count the peak too. A rule of thumb: the peak is about two to three times the average. The table below computes load and storage from two assumptions, with 500 bytes per action and a peak factor of 3. You can swap the numbers for your own assumptions.
+The load isn't the same all day, so count the peak too. A simple rule is that the peak is about two to three times the average. The table below works out load and storage from two assumptions, with 500 bytes per action and a peak factor of 3. You can put in your own numbers.
 
 | Scenario | Daily users | Actions per user | Average | Peak | Storage per year |
 | --- | --- | --- | --- | --- | --- |
 | First | 1 million | 10 | 116 requests/second | 347 requests/second | 1,825 GB |
 | Second | 50 million | 20 | 11,574 requests/second | 34,722 requests/second | 182,500 GB |
 
-The first scenario is still comfortable for one well-managed database. The second, with a peak of 35 thousand requests per second and 180 terabytes a year, clearly needs load splitting and distributed storage. Numbers make the decision, not feelings.
+In the first scenario, one database is still fine if you look after it well. The second one has a peak of 35 thousand requests per second and 180 terabytes a year. There, you clearly have to split the load and spread the storage over many machines. Let the numbers decide, and not a feeling.
 
 ## Numbers worth remembering
 
-A few latency numbers are worth memorizing so your estimates make sense: reading from memory takes about 100 nanoseconds, from an SSD about 100 microseconds, a network trip inside one data center about half a millisecond, and between continents about 150 milliseconds. Distance and network almost always cost more than computation.
+A few numbers are worth knowing by heart, so your estimates make sense. Reading from memory takes about 100 nanoseconds, and reading from an SSD takes about 100 microseconds. A trip over the network inside one data center takes about half a millisecond, and one between continents takes about 150 milliseconds. So distance and the network almost always cost you more than the calculation itself.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent proposes an architecture, ask one thing before anything else: "how many requests per second are you assuming?" A proposal with lots of services, queues, and caches and not a single load number was usually written out of habit, not from need.
+When an agent shows you an architecture, ask one thing first: "how many requests per second are you assuming?" If there are many services, queues, and caches in it, but no number for the load, the agent probably wrote it out of habit, and not because you need it.
 </Aside>
 
 ## Summary
 
-- Non-functional requirements, like scale, latency, and availability, are what shape the architecture.
-- Roughly count the load from daily users: actions per day divided by 86,400, then multiply by a peak factor.
-- An estimate only has to be right in order of magnitude, and it often shows that one server is enough.
-- Ask for load numbers from every architecture proposal, including the ones that come from an AI agent.
+Non-functional requirements like scale, latency, and availability shape your architecture. To count the load, take the actions per day, divide them by 86,400, and multiply that by a factor for the peak.
+
+An estimate only has to be roughly right, and it often shows that one server is enough. Ask for the load numbers in every design that you get, also when an AI agent made it.
+
+---
+
+**Reviewer's Note:** The storage in the table is only the raw data. In a real system, you also need space for indexes, for backups, and for the copies on other machines. With three copies, 1,825 GB quickly turns into more than 5 TB. So multiply by the number of copies before you buy anything.

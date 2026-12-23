@@ -5,13 +5,13 @@ sidebar:
   order: 1
 ---
 
-A URL shortener makes a good exercise because its function is simple but its design touches almost every topic you have learned. We walk through the order: requirements, numbers, design, then a prototype.
+A coat check gives you a small number for a big coat, and later you get your coat back for that number. A URL shortener does the same with links. It's a good exercise, because what it does is simple, but the design touches almost everything that you've learned. You'll go through it in order: requirements, numbers, design, and then a prototype.
 
 ![Illustration for the chapter Designing a URL Shortener](../../../assets/chapter-art/practice-url-shortener.svg)
 
 ## Requirements and numbers
 
-There are two functions: make a short link from a long link, and send visitors to the original link. The non-functional requirements: the short link must be short, must not collide, and the redirect must be fast. Let's assume a hundred million new links a month and a hundred times more clicks than creations.
+It does two things. It makes a short link from a long one, and it sends visitors to the original page. There are also non-functional requirements. The short link must really be short, two links must never get the same code, and visitors must get to the page quickly. Let's say there are a hundred million new links a month, and a hundred times more clicks than new links.
 
 | Measure | Value |
 | --- | --- |
@@ -19,11 +19,11 @@ There are two functions: make a short link from a long link, and send visitors t
 | Reads per second | 3,858 |
 | Links in 5 years | 6,000,000,000 |
 
-The write load is only about 39 per second, which is small. The read load is almost 4,000 per second, and the peak can be several times that. This system is clearly dominated by reads, which means the cache will be the star. Six billion links over five years also decides the length of the code: how many characters do we need?
+There are only about 39 writes per second, and that's not much. But there are almost 4,000 reads per second, and in the peak, it can be several times more. So this system mostly reads, and the cache will do most of the work. After five years, you have six billion links. That number also tells you how long the code must be. How many characters do you need?
 
 ## Base62 encoding
 
-A short code usually uses capital letters, lowercase letters, and digits, 62 characters in total. With seven characters, the number of combinations is 62 to the power of 7, about 3.5 trillion, more than enough for six billion links. The way to produce the code: give every link a sequence number, then convert that number to base 62.
+A short code usually uses capital letters, small letters, and digits. That's 62 characters. With seven of them, there are 62 to the power of 7 combinations, about 3.5 trillion. That's more than enough for six billion links. How do you make the code? Give every link a number, one after another, and write that number in base 62.
 
 ```js
 const alphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -53,19 +53,22 @@ console.log(62 ** 7 > 6_000_000_000);
 true
 ```
 
-Six billion fits in six characters, and seven characters give much more room. The sequence number approach guarantees no collisions, but it has two notes: the codes can be guessed in order, and the counter becomes a single point of failure. The alternative is a hash of the URL, which isn't sequential but has to handle collisions.
+Six billion fits into six characters, and with seven, there's a lot more room. With a number for each link, two links never get the same code. But there are two problems. People can guess the codes, because they come one after another. And the counter is a single point of failure. You could also use a hash of the URL. The hashes don't come in order, but two URLs may get the same code, and you have to handle that.
 
 ## A prototype with a cache
 
-The read path is served by the cache first, then the database. The prototype is simple: one map as the database and another map as the cache in front of it.
+When someone clicks a link, you look in the cache first, then in the database. The prototype is simple. One map is the database, and another map in front of it is the cache.
 
-The flow: on a click, the system checks the cache first. If it is empty, it reads the database once and stores the result in the cache. For a hundred and one clicks on the same code, the database is touched only once.
+It works like this. When someone clicks, the system looks in the cache. If there's nothing, it reads from the database once and puts the result into the cache. For a hundred and one clicks on the same code, it only reads from the database once.
 
-A hundred and one clicks touch the database only once. That is the core of the design: a read-heavy system is served by the cache, and the database only has to store. For the redirect, choose status 301 if the link is permanent, or 302 if you want to count every click, because browsers keep a 301 and won't contact you again.
+A hundred and one clicks, and only one trip to the database. That's the heart of this design. The system mostly reads, so the cache gives the answers, and the database only has to store the links. For the redirect, use status 301 if the link never changes. Use 302 if you want to count every click, because a browser remembers a 301 and doesn't ask you again.
 
 ## Summary
 
-- Start from the requirements and numbers: here reads far exceed writes, so the cache is the key.
-- Base62 encoding of a sequence number gives short codes with no collisions, and seven characters are enough for billions.
-- A sequential counter is easy to guess and is a single point of failure. A hash avoids that but has to handle collisions.
-- A cache on the read path cuts database reads to a small fraction.
+Start with the requirements and the numbers. Here, there are many more reads than writes, so the cache matters most. If you give each link a number and write it in base62, you get short codes, and no two are the same. Seven characters are enough for billions.
+
+A counter is easy to guess and a single point of failure. A hash isn't, but then two links may get the same code, and you have to handle it. With a cache in front, the database only gets a small part of the reads.
+
+---
+
+**Reviewer's Note:** A public URL shortener needs a few security rules that the chapter doesn't mention. Attackers love short links, because nobody can see where they lead. So only accept `http` and `https` links, check them against a list of known bad sites, and have a way to turn a link off. That's also a reason for 302, because you can't take back a 301 that's already in a browser. And if codes come one after another, anyone can go through all of them. So don't use them for private links.

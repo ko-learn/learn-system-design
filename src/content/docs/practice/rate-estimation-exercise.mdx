@@ -7,17 +7,17 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A rough estimate tells you whether your design makes sense before a single line of code is written. The goal isn't an exact number, but the order of magnitude: is one server enough, or do you need dozens?
+Before a long trip, you roughly work out how much fuel you need. You don't count every drop, but you want to know whether one tank is enough. A rough estimate tells you whether your design makes sense before you write any code. You don't need the exact number. You only want to know whether one server is enough or whether you need dozens.
 
 ![Illustration for the chapter A Capacity Estimation Exercise](../../../assets/chapter-art/practice-rate-estimation-exercise.svg)
 
 ## The problem: a photo-sharing service
 
-Say we are designing a photo-sharing service with 2 million daily active users. We write the assumptions down explicitly so they can be argued about: each user views 40 photos a day, and 1 in 10 users uploads 1 photo a day. A photo averages 500 KB after compression.
+Say you design a service for sharing photos, with 2 million users every day. Write down all your assumptions, so other people can question them. Each user looks at 40 photos a day, and 1 in 10 users uploads 1 photo a day. After compression, a photo has about 500 KB.
 
 ## Traffic
 
-From those assumptions we work out the requests per second, including the peak. The peak is usually several times the average, and this time we use a factor of three.
+From this, you work out the requests per second, with the peak. The peak is usually several times higher than the average, and here, the factor is three.
 
 ```js
 const dailyUsers = 2_000_000;
@@ -53,27 +53,26 @@ storage per year (TB): 36.5
 peak bandwidth (MB/s): 1389
 ```
 
-About 926 photos are viewed per second on average and about 2,800 at the peak. Uploads are only about 2 per second, far fewer. That is the usual pattern: reads far outnumber writes, so caches and a CDN matter.
+On average, people look at about 926 photos per second, and in the peak, it's about 2,800. There are only about 2 uploads per second. That's normal. People read much more than they write, so caches and a CDN matter.
 
 ## Reading the result
 
-Three numbers shape the design. Storage of 36 TB a year shows that photos don't belong in an ordinary database but in object storage. Peak bandwidth of about 1,400 MB/s is beyond one ordinary machine and almost certainly has to be served by a CDN from the edge of the network. The small number of uploads means a simple write path is enough, and the small photo metadata fits in one database with read replicas.
+Three numbers shape the design. With 36 TB of storage a year, photos don't belong in a normal database, but in object storage. In the peak, you need about 1,400 MB/s of bandwidth. That's too much for one normal machine, so a CDN close to the users almost certainly has to deliver the photos. And there are so few uploads that a simple way to write them is enough. The metadata of the photos is small, so it fits into one database with read replicas.
 
 ## Checking that it is sensible
 
-The estimated numbers need a cross-check. Does 40 photos per user per day make sense? Compare it with similar services you know. The biggest mistakes are usually in the assumptions, not the arithmetic, so write the assumptions down and change them one at a time to see which affects the result the most.
+Always check your numbers in another way too. Do people really look at 40 photos a day? Compare that with similar services that you know. Usually, the calculation is right and an assumption is wrong. So write them all down and change them one at a time. Then you see which one changes the result the most.
 
 ## A helpful habit
 
-Memorize a few base numbers: a day has about 86 thousand seconds, a million requests a day is about 12 per second, and one ordinary machine handles thousands of simple requests per second. With those you can count in your head and filter out designs that clearly don't make sense.
+Learn a few numbers by heart. A day has about 86 thousand seconds. A million requests a day are about 12 per second. And one normal machine can handle thousands of simple requests per second. With these, you can work things out in your head and throw out designs that clearly make no sense.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent presents an estimate, ask for the list of assumptions separately, along with the formulas. Change one big assumption and see whether the architecture conclusion changes with it. If it does, that is the assumption that needs validating.
+When an agent gives you an estimate, ask for a separate list of the assumptions, and for the formulas. Change one big assumption and look whether the architecture has to change too. If it does, that's the assumption that you need to check.
 </Aside>
 
 ## Summary
 
-- Write the assumptions down explicitly, then work out traffic, storage, and bandwidth.
-- Compute the peak with a multiplier, not just the average.
-- The result shapes the architecture: object storage, a CDN, or whether one database is enough.
-- Check that it is sensible and vary the assumptions to see which matters most.
+Write down your assumptions, then work out the traffic, the storage, and the bandwidth. Don't only look at the average. Multiply it to get the peak too.
+
+The result shapes your architecture. It tells you whether you need object storage or a CDN, and whether one database is enough. Check whether the numbers make sense, and change the assumptions to see which one matters most.

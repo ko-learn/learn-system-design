@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Without a limiter, one misconfigured or malicious client can use up the capacity for everyone. A rate limiter sets a limit on requests per client within a period of time, and politely refuses the excess.
+At an all-you-can-eat buffet, one very hungry guest shouldn't empty the whole table. Without a limit, a single client can use up everything that you have for all the others, because of a wrong setting or on purpose. A rate limiter says how many requests each client can send in a certain time, and it politely refuses the rest.
 
 ![Illustration for the chapter Designing a Rate Limiter](../../../assets/chapter-art/scaling-rate-limiter-design.svg)
 
 ## Token bucket
 
-The most popular algorithm is the token bucket. Picture a bucket full of tokens. Each request takes one token. Tokens are refilled at a fixed rate until the bucket is full. If the bucket is empty, the request is refused. The size of the bucket sets the burst that is allowed, and the refill rate sets the long-term average.
+The most popular way to do this is the token bucket. Imagine a bucket full of tokens. Each request takes one out. New tokens come in at a fixed speed until the bucket is full. If it's empty, the request is refused. The size of the bucket decides how many requests can come at once, and the refill speed decides the average over a longer time.
 
 ![The token bucket flow](../../../assets/diagrams/bucket-flow.svg)
 
@@ -51,31 +51,34 @@ console.log(results);
 ]
 ```
 
-The first three requests at second 0 pass (the bucket holds three), and the fourth is refused. At second 1 one token is refilled, so one request passes. Time is passed in as a parameter so the example is deterministic, a habit that is also useful when testing.
+The first three requests at second 0 are allowed, because there are three tokens in the bucket. The fourth is refused. At second 1, there's one new token, so one more request can pass. The code gets the time as a parameter, so the example always gives the same result. That's a good habit for tests too.
 
 ## Where to put it
 
-The limiter is usually put at the API gateway or the load balancer, before requests touch the application. That way excess traffic is dropped as early as possible and cheaply. An extra limiter inside the application can protect expensive resources, like the payment endpoint, with a tighter limit.
+Usually, you put the limiter into the API gateway or the load balancer, before a request gets to your app. So you get rid of too much traffic as early and as cheaply as possible. In the app, you can add another limiter with a stricter limit for expensive things, like the payment endpoint.
 
 ## Client identity
 
-Choose what is limited: the IP address, the API key, or the user id. An IP address is easy but can punish many people behind a single NAT. An API key is fairer and fits an open service. To protect against attacks, combine several levels.
+Decide what you want to count by: the IP address, the API key, or the user id. An IP address is easy, but many people can share one behind a NAT, and then you punish all of them. An API key is fairer and fits a public service. To protect yourself against attacks, combine several of them.
 
 ## Many servers
 
-If there are ten application servers, a local bucket on each server makes the real limit ten times higher. The fix is to keep the count in a fast shared place, like Redis, with atomic operations so two servers don't overwrite each other. There is a trade-off: access to shared storage adds latency, so some systems accept a small inaccuracy for speed, with local buckets that sync now and then.
+If you have ten application servers, and each one has its own bucket, the real limit is ten times higher. The solution is to count in one fast place that all of them share, like Redis. Use atomic operations there, so two servers don't overwrite each other's numbers. This has a price, because every trip to the shared storage adds latency. So some systems use local buckets that only sync from time to time. They're faster, but the count isn't completely exact.
 
 ## Answering a refused client
 
-Reply with status 429 and a header that says when to try again, for example `Retry-After`. A client that knows when to come back doesn't have to guess and flood again. Record refusals as a metric, because a spike in refusals can mean an attack or a broken client.
+Answer with status 429 and a header that says when to try again, for example `Retry-After`. If a client knows when to come back, it doesn't have to guess and flood you again. Also count how often you refuse a request, and put that into your metrics. If the number suddenly jumps, it can mean an attack or a broken client.
 
 <Aside type="tip" title="If an AI agent does the work">
-Check the limiter an agent builds: does the limit apply across servers, is there a `Retry-After` header, and can time be injected for tests. Ask for tests of a burst at the start and a gradual refill.
+If an agent builds a limiter, check three things. Does the limit count for all the servers together? Is there a `Retry-After` header? And can a test set the time? Ask for one test with many requests at the start and one where the bucket slowly fills up again.
 </Aside>
 
 ## Summary
 
-- A token bucket allows a burst the size of the bucket and limits the average through the refill rate.
-- Put the limiter as early as possible, at the gateway, with a tighter limit for expensive endpoints.
-- With many servers, keep the count in shared storage or accept a small inaccuracy.
-- Answer with 429 and `Retry-After`, then monitor the refusals.
+A token bucket allows as many requests at once as there are tokens in it, and the refill speed limits the average. Put the limiter as early as possible, in the gateway, and use a stricter limit for expensive endpoints.
+
+With many servers, count in a shared place, or accept that the number isn't completely exact. Answer with 429 and `Retry-After`, and watch how often you refuse requests.
+
+---
+
+**Reviewer's Note:** Two questions that a design should also answer. What happens if Redis is down? You can let all requests pass, or you can refuse all of them, and for a login page, the answer may be different than for a product page. And where does the IP address come from? Behind a load balancer, it's often in the header `X-Forwarded-For`, and any client can write what it wants in there. Only trust the part that your own proxy added.

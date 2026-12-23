@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A cache stores results that are expensive to compute or fetch, so the next request can be answered from a fast place. It is the most effective performance tool, and the sneakiest source of bugs: stale data.
+If you make coffee several times a day, you leave the coffee on the kitchen table and don't put it back in the cellar each time. A cache does the same with data. It keeps results that are expensive to work out or to fetch, so the next request gets its answer from a fast place. Nothing helps more with speed. But it also brings the sneakiest kind of bug: old data.
 
 ![Illustration for the chapter Caching](../../../assets/chapter-art/scaling-caching.svg)
 
 ## Cache-aside
 
-The most common pattern is called cache-aside. The application checks the cache first. If it is there (a hit), use it right away. If it isn't (a miss), fetch from the database, store it in the cache, then return it. The application takes care of the cache, so the cache can die without breaking anything, only making things slower.
+The most common pattern is called cache-aside. The app looks in the cache first. If the data is there (a hit), it uses it right away. If it isn't (a miss), the app gets it from the database, puts it into the cache, and returns it. Because the app takes care of the cache, nothing breaks if the cache dies. Everything just gets slower.
 
 ![The cache-aside flow](../../../assets/diagrams/cache-aside.svg)
 
@@ -22,11 +22,11 @@ The most common pattern is called cache-aside. The application checks the cache 
 | Product | 1 | 2 | 1 | 1 | 3 | 2 | 1 |
 | Result | miss | miss | hit | hit | miss | hit | hit |
 
-Seven requests cause only three database reads. The ratio of hits to the total, the hit rate, is the main measure of a cache's health. Here it is 4 out of 7, about 57 percent.
+There are seven requests, but only three of them read from the database. The hit rate tells you how healthy a cache is. That's the number of hits divided by all the requests. Here it's 4 out of 7, about 57 percent.
 
 ## Limited memory: LRU eviction
 
-A cache can't grow without limit. When it is full, it has to throw something out. A popular strategy is LRU (least recently used): throw out whatever has gone untouched the longest. The JavaScript `Map` remembers insertion order, so an LRU can be written briefly.
+A cache can't grow forever. When it's full, it has to throw something out. A popular way is LRU (least recently used): throw out what nobody has used for the longest time. A `Map` in JavaScript remembers the order in which you put things in, so you can write an LRU in a few lines.
 
 ```js
 class LruCache {
@@ -62,25 +62,28 @@ console.log([...lru.map.keys()]);
 [ 'a', 'c' ]
 ```
 
-The key `b` is thrown out because `a` was just read, so `b` is the one that has gone untouched the longest.
+You just read `a`, so nobody has used `b` for the longest time. That's why the key `b` is thrown out.
 
 ## Stale data and TTL
 
-The hardest problem: when is the content of the cache considered wrong? The simplest way is a TTL (time to live), a limit on the age of each entry. Once it passes, the entry counts as expired and is fetched again. A short TTL keeps data fresher but lowers the hit rate. Another way is to delete the entry when the data changes, which is fresher but more complicated because every place that changes the data has to remember to clear the cache. There is an old joke that the two hardest things in computer science are naming and cache invalidation.
+Now to the hardest question: when is the data in the cache too old? The simplest answer is a TTL (time to live), a time limit for each entry. After that, the entry is expired, and the app gets it again. With a short TTL, the data is fresher, but the hit rate goes down. You can also delete the entry as soon as the data changes. Then it's even fresher, but it's more work. Every place in your code that changes the data has to remember to clear the cache. There's an old joke that the two hardest things in computer science are naming things and cache invalidation.
 
 ## Cache stampede
 
-Imagine a very popular key expires. A thousand requests arrive at once, all of them miss, and all of them rush at the database for the same data. That is a stampede. One remedy is to merge the requests that are in flight: if someone is already fetching that key, the others wait for the result.
+Imagine that a very popular key expires. A thousand requests come in at the same moment, all of them miss, and all of them run to the database for the same data. That's called a stampede. One solution is to join requests that are already on their way. If someone is already getting that key, the others wait for their result.
 
-The result: a thousand simultaneous requests for the same key cause only one database read, because the others wait for the result of the first request.
+So a thousand requests at the same time for the same key only read from the database once, because the others wait for the first one.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent adds a cache, ask four things: what is the key, what is the TTL, when is an entry deleted when the data changes, and what happens if the cache dies. A cache with no answers to all four often serves stale data without anyone knowing.
+If an agent adds a cache, ask four things. What's the key? What's the TTL? When do you delete an entry if the data changes? And what happens if the cache dies? If nobody can answer all four, the cache will often give people old data, and nobody will notice.
 </Aside>
 
 ## Summary
 
-- Cache-aside: check the cache first, and on a miss fetch from the source and store it.
-- The hit rate is the main measure, and LRU throws out the entry untouched the longest when full.
-- TTL and deleting on change keep data fresh. Invalidation is the hardest part.
-- Merge in-flight requests to prevent a stampede when a popular key expires.
+With cache-aside, you look in the cache first. If there's nothing, you get the data from the source and store it. The hit rate is the most important number, and when the cache is full, LRU throws out what nobody has used for the longest time.
+
+To keep the data fresh, use a TTL, or delete the entry when something changes. That's the hardest part. And join requests that are already on their way, so there's no stampede when a popular key expires.
+
+---
+
+**Reviewer's Note:** Two details for real systems. Joining requests only works inside one process. With ten servers, there can still be ten reads at once, unless you use a lock in the shared cache. And "nothing breaks if the cache dies" is only true if the database can handle the whole load alone. If your hit rate is 95 percent, the database suddenly gets twenty times as many reads. Test that before it happens.

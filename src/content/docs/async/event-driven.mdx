@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-In an ordinary architecture, one service calls another directly and waits for the answer. In an event-driven one, a service just announces that something happened, and anyone who is interested reacts. The announcer doesn't need to know who is listening.
+When the school bell rings, nobody calls each teacher and each student. Everyone hears it and knows what to do. In a normal architecture, one service calls another one directly and waits for the answer. In an event-driven one, a service only says that something has happened, and everyone who's interested reacts to it. The service doesn't have to know who's listening.
 
 ![Illustration for the chapter Event-Driven Architecture](../../../assets/chapter-art/async-event-driven.svg)
 
 ## Publish and subscribe
 
-When an order is created, the order service publishes an `order.created` event. The shipping, billing, and notification services each subscribe and do their own part. Adding a new service, say analytics, only takes a subscription, with no change to the order service at all.
+When someone makes an order, the order service publishes an event, `order.created`. The services for shipping, billing, and notifications have all subscribed to it, and each one does its part. If you want to add a new service, for example for analytics, it only has to subscribe. You don't change anything in the order service.
 
 ![The publish and subscribe flow](../../../assets/diagrams/pubsub-flow.svg)
 
@@ -41,31 +41,34 @@ billing: create invoice A1
 notification: send email A1
 ```
 
-One event triggers three reactions that don't know about each other. In a real system, the link between them is a message broker like Kafka or RabbitMQ, and the reactions run in separate processes.
+One event starts three reactions, and they don't know about each other. In a real system, there's a message broker between them, like Kafka or RabbitMQ, and the reactions run in separate processes.
 
 ## The benefits
 
-Decoupling is the main benefit. Services can be developed and deployed on their own. If one listener dies, the event waits at the broker and is handled when it comes back, so the announcer doesn't fail with it. Load is also easy to scale by adding workers to a slow listener.
+The biggest advantage is that the services don't depend on each other. You can develop and deploy each one on its own. If one listener is down, the event waits in the broker, and the listener handles it when it's back. So the service that sent the event doesn't fail with it. It's also easy to add workers for a listener that's slow.
 
 ## The cost
 
-Decoupling has a price. The flow gets spread out: to understand what happens after an order is created, you have to collect the reactions from many services, and no single place shows everything. Order can get scrambled, so `order.cancelled` can arrive before `order.created` at a certain listener. Events can arrive twice, so listeners must be idempotent, as covered in the queues chapter. And failures now happen quietly, far from what triggered them.
+But this has a price. The flow is spread out. If you want to know what happens after someone makes an order, you have to look at many services, and there's no single place that shows you everything. The order can get mixed up, so a listener may get `order.cancelled` before `order.created`. Events can come twice, so listeners must be idempotent, as you saw in the chapter about queues. And when something fails, it fails quietly and far away from where it started.
 
 ## Designing events
 
-An event states a fact that has already happened, not a command. `order.created` is a better name than `send.email`, because the first doesn't tie the receiver to a particular action. Include enough data so listeners don't have to ask back, and give each event a unique id and a time. Design events like a public API: once they are in use, changing them takes care about compatibility.
+An event is a fact, something that has already happened. It isn't a command. `order.created` is a better name than `send.email`, because it doesn't tell the receiver what to do. Put enough data into it, so the listeners don't have to come back and ask. Give each event a unique id and a time. And design your events as carefully as a public API. Once people use them, you can't just change them without thinking about who depends on them.
 
 ## When to choose it
 
-Choose this style when several services need to react to one occurrence, or when the work doesn't have to finish before the user gets an answer. For flows that need an immediate and consistent answer, like checking a balance before rejecting a transaction, a direct call is still a better fit. Many good systems mix both.
+Use this style when several services need to react to the same thing, or when the user doesn't have to wait for the work. If you need an answer right away, and it must be correct, a direct call is still better. For example, you have to check the balance before you refuse a transaction. Many good systems use both.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent designs an event-driven flow, ask: what happens if an event arrives twice, or out of order, and where do we see the whole flow? Ask for a correlation id on every event so the flow can be traced.
+If an agent designs a flow with events, ask three things. What happens if an event comes twice? What if the events come in the wrong order? And where can you see the whole flow? Ask for a correlation id in every event, so you can follow it.
 </Aside>
 
 ## Summary
 
-- A service publishes events, and other services subscribe without knowing each other.
-- The benefits are decoupling, resilience to dead listeners, and easy scaling.
-- The costs are a spread-out flow, no guaranteed order, duplicates, and quiet failures.
-- Events state facts, carry a unique id, and listeners must be idempotent.
+A service publishes events, and other services subscribe to them, without knowing each other. So they don't depend on each other, it doesn't matter if a listener is down for a while, and it's easy to add more workers.
+
+The price is a flow that's spread out, no fixed order, events that come twice, and quiet failures. An event is a fact with a unique id, and the listeners must be idempotent.
+
+---
+
+**Reviewer's Note:** There's one gap that many designs miss. The order service has to save the order and publish the event. If it crashes between the two, the order is there, but nobody hears about it. The usual solution is the outbox pattern. You save the order and the event in the same database transaction, and a separate process sends the events from that table to the broker. Also, in the small example, all the listeners run one after another in the same process. If the first one throws an error, the others never run. A real broker doesn't have that problem.
